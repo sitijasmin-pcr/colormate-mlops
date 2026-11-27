@@ -1,3 +1,5 @@
+import os
+
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
@@ -11,11 +13,17 @@ from torchvision.models import resnet18
 
 ROOT = Path(__file__).resolve().parents[3]
 
-CHECKPOINT_PATH = (
-    ROOT
-    / "models"
+DEFAULT_CHECKPOINT_PATH = (
+    ROOT / "models"
     / "checkpoints"
     / "colormate_resnet18_experiment01.pt"
+)
+
+CHECKPOINT_PATH = Path(
+    os.getenv(
+        "COLORMATE_CHECKPOINT_PATH",
+        str(DEFAULT_CHECKPOINT_PATH),
+    )
 )
 
 DEVICE = torch.device(

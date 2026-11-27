@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     APP_DESCRIPTION: str = (
         "AI Personal Color Analysis and Makeup Recommendation System"
     )
-    DEBUG: bool = True
+    DEBUG: bool = False
 
     model_config = SettingsConfigDict(
         env_file=".env",
