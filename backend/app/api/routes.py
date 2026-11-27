@@ -2,7 +2,11 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from backend.app.config import settings
 from backend.app.services.image_service import validate_image
+from backend.app.services.face_quality_service import check_face_quality
 from backend.app.services.model_service import predict_image
+from backend.app.services.makeup_recommendation_service import (
+    get_makeup_recommendations,
+)
 
 
 router = APIRouter()
@@ -34,8 +38,8 @@ async def upload_customer_photo(
     consent_version: str = Form(...),
 ):
     """
-    Validate and analyze a customer photo.
-    The photo is processed in memory and is not stored.
+    Validate photo quality before running personal color inference.
+    Photos are processed in memory and are not stored.
     """
 
     if not processing_consent:
@@ -55,13 +59,33 @@ async def upload_customer_photo(
 
         image_info = validate_image(image_bytes)
 
+        # Step 1: Check face quality before AI classification.
+        face_quality = check_face_quality(image_bytes)
+
+        if not face_quality["accepted"]:
+            issues = face_quality.get("issues", [])
+            message = " ".join(issues)
+
+            raise HTTPException(
+                status_code=422,
+                detail=message or "Foto belum memenuhi pemeriksaan kualitas.",
+            )
+
+        # Step 2: Run ResNet18 only after photo quality passes.
         prediction = predict_image(image_bytes)
+
+        # Step 3: Generate makeup recommendations.
+        makeup_recommendations = get_makeup_recommendations(
+            prediction["predicted_class"]
+        )
 
         return {
             "status": "success",
             "message": "Photo analyzed successfully.",
             "image": image_info,
+            "face_quality": face_quality,
             "analysis": prediction,
+            "makeup_recommendations": makeup_recommendations,
             "consent": {
                 "processing_consent": processing_consent,
                 "storage_consent": storage_consent,
@@ -88,7 +112,6 @@ async def upload_customer_photo(
         raise
 
     except Exception as error:
-        # Keep internal model and filesystem details out of API responses.
         print(f"ColorMate inference error: {error}")
 
         raise HTTPException(

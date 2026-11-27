@@ -1,7 +1,14 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
+import VirtualMakeupTryOn from "./components/VirtualMakeupTryOn";
 import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
+
+type MakeupCategory = {
+  category: string;
+  shades: string[];
+};
 
 type AnalysisResponse = {
   status: string;
@@ -23,6 +30,11 @@ type AnalysisResponse = {
     checkpoint_epoch: number;
     device: string;
   };
+  makeup_recommendations: {
+    personal_color: string;
+    categories: MakeupCategory[];
+    disclaimer: string;
+  };
   consent: {
     processing_consent: boolean;
     storage_consent: boolean;
@@ -37,21 +49,141 @@ const API_URL =
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
+const CATEGORY_INFO: Record<
+  string,
+  { title: string; emoji: string; description: string }
+> = {
+  lipstick: {
+    title: "Lipstick",
+    emoji: "ðŸ’„",
+    description: "Warna bibir yang bisa kamu eksplorasi.",
+  },
+  foundation: {
+    title: "Foundation",
+    emoji: "ðŸ§´",
+    description: "Panduan memilih foundation yang sesuai.",
+  },
+  blush: {
+    title: "Blush",
+    emoji: "ðŸŒ¸",
+    description: "Warna blush untuk melengkapi tampilan.",
+  },
+  eyeshadow: {
+    title: "Eyeshadow",
+    emoji: "ðŸŽ¨",
+    description: "Inspirasi warna untuk area mata.",
+  },
+};
+
+function formatColorName(value: string) {
+  return value
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function getCameraError(error: unknown): string {
+  const name =
+    error instanceof DOMException ? error.name : "";
+
+  switch (name) {
+    case "NotAllowedError":
+    case "PermissionDeniedError":
+      return "Izin kamera ditolak. Klik ikon pengaturan situs di sebelah alamat browser, lalu izinkan akses kamera.";
+
+    case "NotFoundError":
+    case "DevicesNotFoundError":
+      return "Webcam tidak ditemukan. Pastikan kamera terhubung dan terdeteksi oleh komputer.";
+
+    case "NotReadableError":
+    case "TrackStartError":
+      return "Kamera sedang digunakan aplikasi lain. Tutup aplikasi seperti Camera, Zoom, atau Google Meet, lalu coba lagi.";
+
+    case "OverconstrainedError":
+      return "Pengaturan kamera tidak didukung perangkat. Coba gunakan kamera dengan pengaturan standar.";
+
+    case "SecurityError":
+      return "Akses kamera membutuhkan koneksi aman. Buka ColorMate melalui localhost atau HTTPS.";
+
+    default:
+      return error instanceof Error
+        ? `Kamera gagal dibuka: ${error.message}`
+        : "Kamera gagal dibuka. Periksa koneksi dan izin webcam.";
+  }
+}
+
 export default function ScanPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [processingConsent, setProcessingConsent] = useState(false);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
+  const [showVirtualMakeup, setShowVirtualMakeup] = useState(false);
+
+  // Attach stream after the video element has been rendered.
+  useEffect(() => {
+    if (!cameraActive) return;
+
+    const video = videoRef.current;
+    const stream = streamRef.current;
+
+    if (!video || !stream) {
+      setError("Video kamera belum siap. Silakan coba buka kamera kembali.");
+      return;
+    }
+
+    let cancelled = false;
+
+    const markCameraReady = () => {
+      if (
+        !cancelled &&
+        video.videoWidth > 0 &&
+        video.videoHeight > 0
+      ) {
+        setCameraReady(true);
+        setError("");
+      }
+    };
+
+    video.srcObject = stream;
+
+    video.addEventListener("loadedmetadata", markCameraReady);
+    video.addEventListener("canplay", markCameraReady);
+
+    video.play().then(markCameraReady).catch((err: unknown) => {
+      if (cancelled) return;
+
+      console.error("Video playback error:", err);
+      setError(getCameraError(err));
+      setCameraReady(false);
+    });
+
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      markCameraReady();
+    }
+
+    return () => {
+      cancelled = true;
+      video.removeEventListener("loadedmetadata", markCameraReady);
+      video.removeEventListener("canplay", markCameraReady);
+      video.pause();
+
+      if (video.srcObject === stream) {
+        video.srcObject = null;
+      }
+    };
+  }, [cameraActive]);
 
   const stopCamera = () => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+
+    setCameraReady(false);
     setCameraActive(false);
   };
 
@@ -59,10 +191,18 @@ export default function ScanPage() {
     setError("");
     setResult(null);
     setPhoto(null);
+    setCameraReady(false);
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setError(
-        "Browser tidak mendukung akses kamera atau koneksi belum aman. Gunakan localhost atau HTTPS."
+        "Browser tidak mendukung akses kamera. Gunakan localhost atau HTTPS dan browser versi terbaru."
+      );
+      return;
+    }
+
+    if (!window.isSecureContext) {
+      setError(
+        "Akses kamera membutuhkan koneksi aman. Buka aplikasi melalui localhost atau HTTPS."
       );
       return;
     }
@@ -70,28 +210,24 @@ export default function ScanPage() {
     try {
       setLoading(true);
 
+      // Stop any previous camera session first.
+      stopCamera();
+
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: {
-          facingMode: "user",
+          facingMode: { ideal: "user" },
           width: { ideal: 1280 },
           height: { ideal: 720 },
         },
       });
 
       streamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-
       setCameraActive(true);
     } catch (err) {
       console.error("Camera error:", err);
-      setError(
-        "Kamera tidak dapat diakses. Periksa izin kamera pada browser dan pastikan kamera tidak sedang digunakan aplikasi lain."
-      );
+      setError(getCameraError(err));
+      stopCamera();
     } finally {
       setLoading(false);
     }
@@ -100,8 +236,14 @@ export default function ScanPage() {
   const capturePhoto = () => {
     const video = videoRef.current;
 
-    if (!video || !video.videoWidth) {
-      setError("Kamera belum siap. Coba beberapa saat lagi.");
+    if (
+      !video ||
+      !cameraReady ||
+      video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+      video.videoWidth === 0 ||
+      video.videoHeight === 0
+    ) {
+      setError("Kamera belum siap. Tunggu sampai preview wajah terlihat jelas.");
       return;
     }
 
@@ -112,10 +254,11 @@ export default function ScanPage() {
     const context = canvas.getContext("2d");
 
     if (!context) {
-      setError("Tidak dapat memproses foto.");
+      setError("Foto tidak dapat diproses. Silakan coba kembali.");
       return;
     }
 
+    // Mirror the captured image to match the camera preview.
     context.translate(canvas.width, 0);
     context.scale(-1, 1);
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -123,18 +266,24 @@ export default function ScanPage() {
     setPhoto(canvas.toDataURL("image/jpeg", 0.9));
     setResult(null);
     setError("");
+    setProcessingConsent(false);
+
     stopCamera();
   };
 
-  const handleUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
 
     if (!allowedTypes.includes(file.type)) {
-      setError("Gunakan format JPG, PNG, atau WebP.");
+      setError("Gunakan format foto JPG, PNG, atau WebP.");
       event.target.value = "";
       return;
     }
@@ -167,12 +316,12 @@ export default function ScanPage() {
 
   const analyzePhoto = async () => {
     if (!photo) {
-      setError("Silakan ambil atau upload foto terlebih dahulu.");
+      setError("Ambil atau upload foto terlebih dahulu.");
       return;
     }
 
     if (!processingConsent) {
-      setError("Silakan setujui pemrosesan foto sebelum melanjutkan.");
+      setError("Berikan persetujuan sebelum memulai analisis.");
       return;
     }
 
@@ -203,11 +352,22 @@ export default function ScanPage() {
 
       if (!response.ok) {
         const detail = Array.isArray(data.detail)
-          ? data.detail.map((item: { msg?: string }) => item.msg).join(", ")
+          ? data.detail
+              .map((item: { msg?: string }) => item.msg)
+              .join(", ")
           : data.detail;
 
         throw new Error(
           detail || data.message || "Analisis foto gagal dilakukan."
+        );
+      }
+
+      if (
+        !data.analysis ||
+        !data.makeup_recommendations?.categories
+      ) {
+        throw new Error(
+          "Respons API belum memiliki data rekomendasi makeup."
         );
       }
 
@@ -230,6 +390,7 @@ export default function ScanPage() {
     setResult(null);
     setError("");
     setProcessingConsent(false);
+    setCameraReady(false);
   };
 
   useEffect(() => {
@@ -238,184 +399,270 @@ export default function ScanPage() {
     };
   }, []);
 
-  const formatColorName = (value: string) =>
-    value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
+  const confidence = result
+    ? result.analysis.confidence_score * 100
+    : 0;
 
   return (
-    <main className="min-h-screen bg-[#fafbf7] text-[#253d32]">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-        <Link href="/" className="text-2xl font-bold tracking-tight">
-          color<span className="text-[#82a78b]">mate.</span>
-        </Link>
+    <main className="min-h-screen overflow-hidden bg-[#fff5e5] text-[#24334c]">
+      {/* Decorative background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -right-24 top-40 h-72 w-72 rounded-full bg-[#f5c9a5]/40 blur-3xl" />
+        <div className="absolute -left-24 bottom-20 h-80 w-80 rounded-full bg-[#dce4d6]/70 blur-3xl" />
+      </div>
 
-        <Link
-          href="/"
-          className="text-sm font-medium text-[#718071] hover:text-[#527d60]"
-        >
-          ← Back to Home
-        </Link>
+      {/* NAVIGATION */}
+      <nav className="relative z-10 border-b-2 border-[#24334c] bg-[#fff5e5]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8">
+          <Link href="/" className="text-2xl font-black tracking-tight">
+            color<span className="text-[#d99b58]">mate.</span>
+          </Link>
+
+          <Link
+            href="/"
+            className="rounded-full border-2 border-[#24334c] bg-white px-5 py-2.5 text-xs font-extrabold uppercase tracking-wide shadow-[3px_3px_0px_#24334c] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#24334c]"
+          >
+            â† Back Home
+          </Link>
+        </div>
       </nav>
 
-      <section className="mx-auto max-w-5xl px-5 pb-20 pt-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="rounded-full bg-[#eef4ec] px-4 py-2 text-xs font-semibold tracking-widest text-[#527d60]">
-            PERSONAL COLOR ANALYSIS
+      <section className="relative z-10 mx-auto max-w-7xl px-5 pb-20 pt-10 md:px-8 md:pt-16">
+        {/* PAGE INTRO */}
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="inline-block -rotate-2 border-2 border-[#24334c] bg-[#dce4d6] px-4 py-2 text-[10px] font-black tracking-[0.2em] shadow-[3px_3px_0px_#24334c]">
+            âœ¦ YOUR PERSONAL BEAUTY JOURNAL âœ¦
           </span>
 
-          <h1 className="mt-7 font-serif text-4xl md:text-5xl">
-            Let's discover your{" "}
-            <span className="italic text-[#82a78b]">colors.</span>
+          <h1 className="mt-8 text-4xl font-black uppercase leading-[1.08] tracking-tight sm:text-5xl md:text-7xl">
+            Discover your
+            <span className="mt-2 block font-serif font-normal italic normal-case text-[#477bd2]">
+              perfect colors.
+            </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#849084]">
-            Ambil foto wajahmu untuk memulai perjalanan menemukan warna
-            makeup yang paling sesuai dengan karakteristik wajahmu.
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#596579] md:text-base">
+            Let&apos;s find your personal color! Ambil foto wajahmu dan
+            dapatkan inspirasi warna makeup yang bisa kamu eksplorasi.
           </p>
         </div>
 
-        <div className="mx-auto mt-12 grid max-w-4xl gap-8 md:grid-cols-[1.3fr_0.7fr]">
-          {/* PHOTO PREVIEW */}
-          <div className="rounded-[2rem] border border-[#e6ecdf] bg-white p-4 shadow-lg shadow-[#526c52]/5">
-            <div className="relative flex min-h-[350px] items-center justify-center overflow-hidden rounded-[1.5rem] bg-[#e9eee4] md:min-h-[430px]">
+        {/* MAIN CONTENT */}
+        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+          {/* CAMERA PANEL */}
+          <section className="relative rounded-[2rem] border-[3px] border-[#24334c] bg-white p-4 shadow-[8px_8px_0px_#24334c] md:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-black tracking-[0.2em] text-[#d99b58]">
+                  STEP 01
+                </span>
+                <h2 className="mt-1 text-xl font-black uppercase">
+                  Your portrait
+                </h2>
+              </div>
+
+              <span className="rotate-2 rounded-full border-2 border-[#24334c] bg-[#f5c9a5] px-3 py-2 text-[10px] font-black uppercase">
+                Photo studio âœ¦
+              </span>
+            </div>
+
+            <div className="relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-[1.5rem] border-2 border-[#24334c] bg-[#dce4d6] sm:min-h-[450px]">
               {photo ? (
                 <img
                   src={photo}
                   alt="Preview foto wajah"
-                  className="h-full max-h-[520px] w-full object-contain"
+                  className="max-h-[560px] w-full object-contain"
                 />
               ) : cameraActive ? (
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="h-full min-h-[350px] w-full scale-x-[-1] object-cover md:min-h-[430px]"
-                />
+                <>
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="absolute inset-0 h-full min-h-[330px] w-full scale-x-[-1] object-cover sm:min-h-[450px]"
+                  />
+
+                  {!cameraReady && (
+                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#24334c]/80 p-6 text-center text-white">
+                      <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+                      <p className="font-bold">Preparing your camera...</p>
+                      <p className="mt-2 text-xs text-white/75">
+                        Tunggu sebentar sampai preview kamera muncul.
+                      </p>
+                    </div>
+                  )}
+
+                  {cameraReady && (
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <div className="h-[75%] w-[65%] rounded-[48%] border-2 border-dashed border-white/90" />
+                    </div>
+                  )}
+                </>
               ) : (
-                <div className="px-8 text-center">
-                  <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white text-4xl text-[#82a78b]">
-                    ♡
+                <div className="px-6 py-12 text-center">
+                  <div className="mx-auto flex h-28 w-28 rotate-3 items-center justify-center rounded-full border-[3px] border-[#24334c] bg-[#f5c9a5] text-5xl shadow-[5px_5px_0px_#24334c]">
+                    ðŸ“¸
                   </div>
 
-                  <h2 className="mt-6 text-lg font-semibold">
-                    Your camera preview
-                  </h2>
+                  <h3 className="mt-8 text-xl font-black uppercase">
+                    Ready for your close-up?
+                  </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-[#879187]">
-                    Aktifkan kamera atau upload foto untuk memulai analisis.
+                  <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-[#596579]">
+                    Aktifkan webcam atau upload foto wajahmu untuk memulai
+                    personal color analysis.
                   </p>
-                </div>
-              )}
-
-              {cameraActive && (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="h-[75%] w-[65%] rounded-[48%] border-2 border-dashed border-white/80" />
                 </div>
               )}
             </div>
 
+            {/* CAMERA ERRORS */}
             {error && (
               <div
                 role="alert"
-                className="mt-4 rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700"
+                className="mt-4 rounded-2xl border-2 border-[#a94336] bg-[#fff0ec] p-4 text-sm leading-6 text-[#963e32]"
               >
-                {error}
+                <strong className="block">Oops! Something went wrong.</strong>
+                <span>{error}</span>
               </div>
             )}
 
-            {/* CAMERA AND UPLOAD BUTTONS */}
+            {/* CAMERA CONTROLS */}
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               {photo ? (
                 <button
+                  type="button"
                   onClick={resetPhoto}
                   disabled={analyzing}
-                  className="rounded-full border border-[#dce5d9] px-7 py-3 text-sm font-semibold hover:bg-[#f5f7f1] disabled:opacity-50"
+                  className="rounded-full border-2 border-[#24334c] bg-white px-6 py-3 text-xs font-black uppercase shadow-[3px_3px_0px_#24334c] transition hover:-translate-y-0.5 disabled:opacity-50"
                 >
-                  Retake Photo
+                  â†» Retake Photo
                 </button>
               ) : cameraActive ? (
                 <>
                   <button
+                    type="button"
                     onClick={capturePhoto}
-                    className="rounded-full bg-[#527d60] px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#527d60]/20 hover:bg-[#3f674d]"
+                    disabled={!cameraReady || loading}
+                    className="rounded-full border-2 border-[#24334c] bg-[#477bd2] px-7 py-3 text-xs font-black uppercase text-white shadow-[4px_4px_0px_#24334c] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Capture Photo
+                    {cameraReady ? "âœ¦ Capture Photo" : "Camera Loading..."}
                   </button>
 
                   <button
+                    type="button"
                     onClick={stopCamera}
-                    className="rounded-full border border-[#dce5d9] px-7 py-3 text-sm font-semibold hover:bg-[#f5f7f1]"
+                    className="rounded-full border-2 border-[#24334c] bg-white px-6 py-3 text-xs font-black uppercase shadow-[3px_3px_0px_#24334c]"
                   >
                     Stop Camera
                   </button>
                 </>
               ) : (
                 <button
+                  type="button"
                   onClick={startCamera}
-                  disabled={loading}
-                  className="rounded-full bg-[#527d60] px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#527d60]/20 hover:bg-[#3f674d] disabled:opacity-50"
+                  disabled={loading || analyzing}
+                  className="rounded-full border-2 border-[#24334c] bg-[#477bd2] px-7 py-3 text-xs font-black uppercase text-white shadow-[4px_4px_0px_#24334c] transition hover:-translate-y-0.5 disabled:opacity-50"
                 >
-                  {loading ? "Opening Camera..." : "Open Camera"}
+                  {loading ? "Opening Camera..." : "â—Ž Open Camera"}
                 </button>
               )}
 
               <label
-                className={`cursor-pointer rounded-full border border-[#dce5d9] px-7 py-3 text-sm font-semibold hover:bg-[#f5f7f1] ${
-                  analyzing ? "pointer-events-none opacity-50" : ""
+                className={`cursor-pointer rounded-full border-2 border-[#24334c] bg-[#f5c9a5] px-6 py-3 text-xs font-black uppercase shadow-[3px_3px_0px_#24334c] transition hover:-translate-y-0.5 ${
+                  analyzing || loading
+                    ? "pointer-events-none opacity-50"
+                    : ""
                 }`}
               >
-                Upload Photo
+                â†‘ Upload Photo
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   capture="user"
-                  disabled={analyzing}
+                  disabled={analyzing || loading}
                   className="hidden"
                   onChange={handleUpload}
                 />
               </label>
             </div>
-          </div>
 
-          {/* INFORMATION AND ANALYSIS */}
-          <aside className="space-y-5">
-            <div className="rounded-3xl border border-[#e6ecdf] bg-white p-6">
-              <h2 className="font-semibold">Before you scan</h2>
+            <p className="mt-4 text-center text-[10px] leading-5 text-[#849084]">
+              Supported formats: JPG, PNG, WebP Â· Maximum size: 5 MB
+            </p>
+          </section>
 
-              <ul className="mt-5 space-y-4 text-sm leading-6 text-[#7d897d]">
-                <li>☀️ Gunakan pencahayaan alami yang cukup.</li>
-                <li>📸 Hadapkan wajah langsung ke kamera.</li>
-                <li>💄 Hindari makeup yang terlalu tebal.</li>
-                <li>🎨 Hindari filter dan efek kamera.</li>
-                <li>🧕 Pastikan wajah terlihat jelas.</li>
+          {/* SIDE INFORMATION */}
+          <aside className="space-y-6">
+            {/* TIPS */}
+            <div className="rotate-[0.5deg] rounded-[1.8rem] border-[3px] border-[#24334c] bg-[#f5c9a5] p-6 shadow-[6px_6px_0px_#24334c]">
+              <span className="text-[10px] font-black tracking-[0.2em]">
+                âœ‚ LITTLE BEAUTY NOTES
+              </span>
+
+              <h2 className="mt-3 text-2xl font-black uppercase">
+                Before you scan!
+              </h2>
+
+              <ul className="mt-5 space-y-4 text-sm font-medium leading-6">
+                <li className="flex gap-3">
+                  <span>â˜€ï¸</span>
+                  <span>Gunakan pencahayaan alami yang cukup.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span>ðŸ“·</span>
+                  <span>Hadapkan wajah langsung ke kamera.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span>ðŸ’„</span>
+                  <span>Hindari makeup yang terlalu tebal.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span>ðŸŽ¨</span>
+                  <span>Hindari filter dan efek kamera.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span>ðŸªž</span>
+                  <span>Pastikan wajah terlihat jelas.</span>
+                </li>
               </ul>
             </div>
 
-            <div className="rounded-3xl bg-[#edf3e9] p-6">
-              <div className="text-sm font-semibold text-[#527d60]">
-                Your privacy matters
-              </div>
+            {/* PRIVACY */}
+            <div className="-rotate-[0.5deg] rounded-[1.8rem] border-[3px] border-[#24334c] bg-[#dce4d6] p-6 shadow-[6px_6px_0px_#24334c]">
+              <span className="text-3xl">ðŸ”’</span>
 
-              <p className="mt-3 text-xs leading-6 text-[#7d897d]">
-                Foto dikirim ke server untuk proses analisis dan tidak
-                disimpan secara permanen oleh fitur ini. Pemrosesan hanya
-                dilakukan setelah kamu memberikan persetujuan.
+              <h2 className="mt-3 text-xl font-black uppercase">
+                Your privacy matters
+              </h2>
+
+              <p className="mt-3 text-xs leading-6 text-[#596579]">
+                Foto diproses oleh server ColorMate setelah kamu memberikan
+                persetujuan. Fitur ini mengirimkan foto dengan
+                storage_consent false, sehingga tidak meminta penyimpanan
+                permanen.
               </p>
             </div>
 
-            {/* PHOTO CONSENT AND ANALYSIS BUTTON */}
+            {/* CONSENT AND ANALYSIS */}
             {photo && !result && (
-              <div className="rounded-3xl border border-[#dce8dc] bg-white p-6">
-                <div className="font-semibold text-[#527d60]">
-                  ✓ Photo ready!
-                </div>
+              <div className="rounded-[1.8rem] border-[3px] border-[#24334c] bg-white p-6 shadow-[6px_6px_0px_#24334c]">
+                <span className="text-[10px] font-black tracking-[0.2em] text-[#d99b58]">
+                  STEP 02
+                </span>
 
-                <p className="mt-2 text-xs leading-6 text-[#849084]">
-                  Foto berhasil disiapkan. Berikan persetujuan untuk
-                  mengirim foto ke sistem Computer Vision ColorMate.
+                <h2 className="mt-2 text-xl font-black uppercase">
+                  Ready to discover?
+                </h2>
+
+                <p className="mt-3 text-xs leading-6 text-[#596579]">
+                  Foto sudah siap! Berikan persetujuan agar sistem AI
+                  ColorMate dapat memproses foto untuk analisis personal
+                  color.
                 </p>
 
-                <label className="mt-5 flex cursor-pointer items-start gap-3 text-xs leading-5 text-[#718071]">
+                <label className="mt-5 flex cursor-pointer items-start gap-3 text-xs leading-6 text-[#596579]">
                   <input
                     type="checkbox"
                     checked={processingConsent}
@@ -423,130 +670,271 @@ export default function ScanPage() {
                       setProcessingConsent(event.target.checked)
                     }
                     disabled={analyzing}
-                    className="mt-1 h-4 w-4 accent-[#527d60]"
+                    className="mt-1 h-4 w-4 accent-[#477bd2]"
                   />
 
                   <span>
                     Saya menyetujui foto ini diproses oleh sistem AI
-                    ColorMate untuk keperluan analisis personal color.
-                    Foto tidak dimaksudkan untuk disimpan secara permanen.
+                    ColorMate untuk analisis personal color. Saya memahami
+                    bahwa hasilnya bersifat eksperimental.
                   </span>
                 </label>
 
                 <button
+                  type="button"
                   onClick={analyzePhoto}
                   disabled={!processingConsent || analyzing}
-                  className="mt-5 w-full rounded-full bg-[#527d60] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3f674d] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-6 w-full rounded-full border-2 border-[#24334c] bg-[#477bd2] px-5 py-4 text-xs font-black uppercase text-white shadow-[4px_4px_0px_#24334c] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {analyzing ? "Analyzing Your Colors..." : "Analyze My Colors"}
+                  {analyzing
+                    ? "âœ¦ Analyzing your colors..."
+                    : "Discover My Colors â†’"}
                 </button>
 
                 {analyzing && (
-                  <p className="mt-3 text-center text-xs text-[#849084]">
-                    Please wait while ColorMate analyzes your photo...
+                  <p className="mt-4 text-center text-xs text-[#849084]">
+                    Please wait. Your beauty analysis is in progress.
                   </p>
                 )}
               </div>
             )}
+          </aside>
+        </div>
 
-            {/* ANALYSIS RESULT */}
-            {result && (
-              <div className="rounded-3xl border border-[#dce8dc] bg-white p-6">
-                <span className="text-xs font-semibold tracking-widest text-[#82a78b]">
-                  YOUR COLOR ANALYSIS
-                </span>
+        {/* ANALYSIS RESULT */}
+        {result && (
+          <section className="mt-14">
+            <div className="mx-auto max-w-4xl text-center">
+              <span className="inline-block rotate-2 border-2 border-[#24334c] bg-[#dce4d6] px-4 py-2 text-[10px] font-black tracking-[0.2em] shadow-[3px_3px_0px_#24334c]">
+                âœ¦ YOUR RESULTS ARE HERE âœ¦
+              </span>
 
-                <h2 className="mt-3 font-serif text-3xl text-[#527d60]">
-                  {formatColorName(result.analysis.predicted_class)}
-                </h2>
+              <h2 className="mt-7 text-4xl font-black uppercase md:text-6xl">
+                Your color story
+              </h2>
 
-                <p className="mt-2 text-sm text-[#849084]">
-                  {result.message}
-                </p>
+              <p className="mt-3 text-sm text-[#596579]">
+                Here&apos;s what your ColorMate analysis discovered.
+              </p>
+            </div>
 
-                <div className="mt-6">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-[#849084]">AI confidence</span>
-                    <strong className="text-[#527d60]">
-                      {(result.analysis.confidence_score * 100).toFixed(2)}%
+            {/* PREDICTION CARD */}
+            <div className="mx-auto mt-10 max-w-4xl rounded-[2rem] border-[3px] border-[#24334c] bg-white p-6 shadow-[8px_8px_0px_#24334c] md:p-10">
+              <div className="grid gap-8 md:grid-cols-[1fr_0.8fr] md:items-center">
+                <div>
+                  <span className="text-[10px] font-black tracking-[0.2em] text-[#d99b58]">
+                    YOUR PERSONAL COLOR
+                  </span>
+
+                  <h3 className="mt-3 text-4xl font-black uppercase leading-tight text-[#477bd2] md:text-5xl">
+                    {formatColorName(result.analysis.predicted_class)}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-6 text-[#596579]">
+                    {result.message}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border-2 border-[#24334c] bg-[#dce4d6] p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-black uppercase">
+                      AI confidence
+                    </span>
+                    <strong className="text-xl font-black text-[#477bd2]">
+                      {confidence.toFixed(2)}%
                     </strong>
                   </div>
 
                   <div
-                    className="mt-2 h-2 overflow-hidden rounded-full bg-[#edf3e9]"
+                    className="mt-4 h-4 overflow-hidden rounded-full border-2 border-[#24334c] bg-white"
                     role="progressbar"
-                    aria-valuenow={result.analysis.confidence_score * 100}
+                    aria-valuenow={confidence}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-label="AI confidence"
                   >
                     <div
-                      className="h-full rounded-full bg-[#82a78b] transition-all duration-500"
+                      className="h-full bg-[#477bd2] transition-all duration-700"
                       style={{
-                        width: `${Math.min(
-                          100,
-                          Math.max(
-                            0,
-                            result.analysis.confidence_score * 100
-                          )
-                        )}%`,
+                        width: `${Math.min(100, Math.max(0, confidence))}%`,
                       }}
                     />
                   </div>
+
+                  {confidence < 50 && (
+                    <p className="mt-3 text-xs leading-5 text-[#596579]">
+                      Confidence prediksi masih rendah. Gunakan hasil ini
+                      sebagai inspirasi awal, bukan penilaian personal
+                      color yang pasti.
+                    </p>
+                  )}
                 </div>
+              </div>
 
-                <div className="mt-5 space-y-2 rounded-xl bg-[#f5f7f1] p-4 text-xs text-[#718071]">
-                  <p>
-                    <strong>Model:</strong> {result.analysis.model}
-                  </p>
-                  <p>
-                    <strong>Experiment:</strong> {result.analysis.experiment}
-                  </p>
-                  <p>
-                    <strong>Checkpoint:</strong> Epoch{" "}
-                    {result.analysis.checkpoint_epoch}
-                  </p>
-                  <p>
-                    <strong>Processing device:</strong>{" "}
-                    {result.analysis.device}
-                  </p>
-                  <p>
-                    <strong>Image:</strong> {result.image.width} ×{" "}
-                    {result.image.height} ({result.image.format})
-                  </p>
-                  <p>
-                    <strong>Photo storage:</strong>{" "}
-                    {result.storage_status}
-                  </p>
-                </div>
+              <div className="mt-8 grid gap-3 border-t-2 border-dashed border-[#dce4d6] pt-6 text-xs text-[#596579] sm:grid-cols-2">
+                <p>
+                  <strong>Model:</strong> {result.analysis.model}
+                </p>
+                <p>
+                  <strong>Experiment:</strong> {result.analysis.experiment}
+                </p>
+                <p>
+                  <strong>Checkpoint:</strong> Epoch{" "}
+                  {result.analysis.checkpoint_epoch}
+                </p>
+                <p>
+                  <strong>Device:</strong> {result.analysis.device}
+                </p>
+                <p>
+                  <strong>Image:</strong> {result.image.width} Ã—{" "}
+                  {result.image.height} ({result.image.format})
+                </p>
+                <p>
+                  <strong>Photo storage:</strong> {result.storage_status}
+                </p>
+              </div>
+            </div>
 
-                <div className="mt-5 rounded-xl border border-[#e6ecdf] p-4">
-                  <p className="text-xs font-semibold text-[#527d60]">
-                    Important note
-                  </p>
-
-                  <p className="mt-2 text-xs leading-6 text-[#849084]">
-                    {result.disclaimer}
-                  </p>
-
-                  <p className="mt-2 text-xs leading-5 text-[#849084]">
-                    Confidence is the model's prediction score, not a
-                    measure of how accurate the personal color assessment
-                    is.
-                  </p>
-                </div>
-
+            {/* VIRTUAL MAKEUP STUDIO */}
+            <div className="mx-auto mt-10 max-w-5xl text-center">
+              <div className="rounded-[1.8rem] border-[3px] border-[#24334c] bg-[#f5c9a5] p-6 shadow-[5px_5px_0px_#24334c]">
+                <p className="text-xs font-black tracking-widest">
+                  VIRTUAL BEAUTY EXPERIENCE
+                </p>
+                <h3 className="mt-2 text-2xl font-black">
+                  Try your recommended makeup
+                </h3>
+                <p className="mx-auto mt-2 max-w-xl text-sm text-[#596579]">
+                  Coba berbagai warna lipstick, blush, dan eyeshadow
+                  secara langsung melalui kamera.
+                </p>
                 <button
-                  onClick={resetPhoto}
-                  className="mt-5 w-full rounded-full border border-[#dce5d9] px-5 py-3 text-sm font-semibold text-[#527d60] hover:bg-[#f5f7f1]"
+                  type="button"
+                  onClick={() => setShowVirtualMakeup((current) => !current)}
+                  disabled={!photo}
+                  className="mt-5 rounded-full border-2 border-[#24334c] bg-[#477bd2] px-7 py-3 text-xs font-black uppercase text-white shadow-[3px_3px_0px_#24334c] transition hover:-translate-y-0.5 disabled:opacity-50"
                 >
-                  Analyze Another Photo
+                  {showVirtualMakeup ? "Close Makeup Studio" : "Try Makeup Live"}
                 </button>
               </div>
-            )}
-          </aside>
-        </div>
+
+              {showVirtualMakeup && photo && (
+                <VirtualMakeupTryOn
+                  beforeImage={photo}
+                  personalColor={result.makeup_recommendations.personal_color}
+                  recommendations={result.makeup_recommendations.categories}
+                  onClose={() => setShowVirtualMakeup(false)}
+                />
+              )}
+            </div>
+
+            {/* MAKEUP RECOMMENDATIONS */}
+            <div className="mx-auto mt-14 max-w-5xl">
+              <div className="text-center">
+                <span className="text-[10px] font-black tracking-[0.2em] text-[#d99b58]">
+                  YOUR PERSONALIZED MAKEUP GUIDE
+                </span>
+
+                <h3 className="mt-3 text-3xl font-black uppercase md:text-5xl">
+                  Your beauty palette
+                </h3>
+
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#596579]">
+                  Eksplorasi warna makeup yang direkomendasikan berdasarkan
+                  hasil personal color kamu.
+                </p>
+              </div>
+
+              <div className="mt-8 grid gap-5 sm:grid-cols-2">
+                {result.makeup_recommendations.categories.map(
+                  (item, index) => {
+                    const info = CATEGORY_INFO[item.category] || {
+                      title: formatColorName(item.category),
+                      emoji: "âœ¨",
+                      description: "Inspirasi warna untuk kamu.",
+                    };
+
+                    const backgrounds = [
+                      "bg-[#f5c9a5]",
+                      "bg-[#dce4d6]",
+                      "bg-[#dce8fb]",
+                      "bg-[#f7e6bc]",
+                    ];
+
+                    return (
+                      <article
+                        key={item.category}
+                        className={`rounded-[1.8rem] border-[3px] border-[#24334c] p-6 shadow-[5px_5px_0px_#24334c] ${backgrounds[index % backgrounds.length]}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#24334c] bg-white text-3xl">
+                            {info.emoji}
+                          </div>
+
+                          <div>
+                            <h4 className="text-xl font-black uppercase">
+                              {info.title}
+                            </h4>
+                            <p className="mt-1 text-xs text-[#596579]">
+                              {info.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-6 flex flex-wrap gap-2">
+                          {item.shades.map((shade) => (
+                            <span
+                              key={shade}
+                              className="rounded-full border-2 border-[#24334c] bg-white px-3 py-2 text-xs font-bold text-[#24334c]"
+                            >
+                              {shade}
+                            </span>
+                          ))}
+                        </div>
+                      </article>
+                    );
+                  }
+                )}
+              </div>
+
+              <div className="mt-6 rounded-[1.5rem] border-2 border-[#24334c] bg-[#fff5e5] p-5 text-xs leading-6 text-[#596579] shadow-[4px_4px_0px_#24334c]">
+                <strong className="text-[#24334c]">
+                  A little reminder âœ¦
+                </strong>
+                <p className="mt-2">
+                  {result.makeup_recommendations.disclaimer}
+                </p>
+                <p className="mt-2">{result.disclaimer}</p>
+                <p className="mt-2">
+                  Confidence adalah skor prediksi model, bukan ukuran
+                  kepastian atau akurasi penilaian personal color.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-10 text-center">
+              <button
+                type="button"
+                onClick={resetPhoto}
+                className="rounded-full border-2 border-[#24334c] bg-[#f5c9a5] px-8 py-4 text-xs font-black uppercase shadow-[4px_4px_0px_#24334c] transition hover:-translate-y-0.5"
+              >
+                â†» Analyze Another Photo
+              </button>
+            </div>
+          </section>
+        )}
       </section>
+
+      {/* FOOTER */}
+      <footer className="relative z-10 border-t-[3px] border-[#24334c] bg-[#dce4d6] px-5 py-8 text-center">
+        <Link href="/" className="text-xl font-black">
+          color<span className="text-[#d99b58]">mate.</span>
+        </Link>
+        <p className="mt-2 text-[10px] font-bold tracking-widest text-[#596579]">
+          YOUR COLOR, YOUR STORY. âœ¦
+        </p>
+      </footer>
     </main>
   );
 }
+

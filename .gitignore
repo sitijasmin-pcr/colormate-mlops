@@ -1,4 +1,4 @@
-
+﻿
 # Python
 __pycache__/
 *.py[cod]
@@ -49,3 +49,29 @@ reports/dataset_audit/
 
 # Face audit virtual environment
 .venv-face-audit/
+# Local face/accessory test images
+/data/accessory_test/
+
+# Generated face/accessory visualizations and test data
+/reports/cheek_roi_v2/
+/reports/cheek_roi_visualization/
+/reports/landmark_visualization/
+/reports/cheek_roi_samples/
+reports/packages-before-opencv-fix.txt
+
+# Temporary backups
+*.backup
+*.backup-*
+
+# Keep the small YuNet face detection model
+!models/face_detection/face_detection_yunet_2023mar.onnx
+
+# Exclude unused baseline checkpoint
+/models/checkpoints/colormate_cnn_baseline.pt
+
+# Allow model checkpoints through Git LFS
+!models/checkpoints/*.pt
+
+
+# Unused baseline checkpoint
+/models/checkpoints/colormate_cnn_baseline.pt

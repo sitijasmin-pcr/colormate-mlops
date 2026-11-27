@@ -1,197 +1,255 @@
+import Link from "next/link";
+
 const features = [
   {
     number: "01",
+    icon: "◉",
     title: "Personal Color Analysis",
     description:
-      "Kenali karakter warna yang paling sesuai dengan warna alami wajahmu.",
-    icon: "◉",
+      "Kenali personal color berdasarkan hasil analisis warna wajahmu.",
+    tag: "DISCOVER YOUR TONE",
+    color: "bg-[#dce8d2]",
   },
   {
     number: "02",
+    icon: "✿",
     title: "Makeup Recommendation",
     description:
-      "Temukan pilihan warna dan produk makeup berdasarkan hasil analisismu.",
-    icon: "✧",
+      "Temukan inspirasi warna lipstick, foundation, blush, dan makeup lainnya.",
+    tag: "FIND YOUR SHADE",
+    color: "bg-[#f4d8c9]",
   },
   {
     number: "03",
+    icon: "✳",
     title: "AI Beauty Assistant",
     description:
-      "Diskusikan hasil personal color dan temukan jawaban melalui asisten AI.",
-    icon: "✳",
+      "Konsultasikan pilihan makeup dan temukan tips kecantikan melalui AI.",
+    tag: "ASK YOUR BEAUTY AI",
+    color: "bg-[#d9e4f5]",
   },
+];
+
+const palettes = [
+  { name: "Spring", colors: ["#f5c66b", "#e98c73", "#a8bd83", "#f2d6a2"] },
+  { name: "Summer", colors: ["#c5b8d8", "#a6bdc6", "#e5b8ba", "#d5d5bd"] },
+  { name: "Autumn", colors: ["#bd7650", "#d5a05f", "#78835b", "#8b5141"] },
+  { name: "Winter", colors: ["#283c70", "#a64c65", "#d8d9e7", "#354c54"] },
 ];
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#fafbf7] text-[#253d32]">
-      {/* Navbar */}
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-12">
-        <a href="#" className="text-2xl font-bold tracking-tight">
-          color<span className="text-[#82a78b]">mate.</span>
-        </a>
+    <main className="min-h-screen overflow-hidden bg-[#d99b58] text-[#24334c]">
+      {/* Decorative background */}
+      <div className="pointer-events-none fixed inset-0 opacity-20">
+        <div className="absolute left-[-80px] top-40 h-72 w-72 rounded-full border-[35px] border-[#fff1d7]" />
+        <div className="absolute right-[-100px] top-[55%] h-80 w-80 rounded-full border-[40px] border-[#fff1d7]" />
+      </div>
 
-        <div className="hidden items-center gap-9 text-sm font-medium md:flex">
-          <a href="#features" className="hover:text-[#82a78b]">
-            Features
-          </a>
-          <a href="#about" className="hover:text-[#82a78b]">
-            About
-          </a>
-          <a href="#how-it-works" className="hover:text-[#82a78b]">
-            How It Works
-          </a>
-        </div>
+      {/* Header */}
+      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-6 md:px-10">
+        <Link href="/" className="text-2xl font-black tracking-tight text-[#24334c]">
+          color<span className="text-white">mate.</span>
+          <span className="ml-2 text-[10px] font-bold tracking-[0.25em] text-[#fff4dc]">
+            BEAUTY LAB
+          </span>
+        </Link>
 
-        <a
-          href="#start"
-          className="rounded-full bg-[#527d60] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3f674d]"
+        <nav className="hidden items-center gap-8 text-sm font-bold md:flex">
+          <a href="#features" className="transition hover:text-white">Features</a>
+          <a href="#palettes" className="transition hover:text-white">Color Guide</a>
+          <a href="#how-it-works" className="transition hover:text-white">How It Works</a>
+        </nav>
+
+        <Link
+          href="/scan"
+          className="rounded-full border-2 border-[#24334c] bg-[#fff5e5] px-5 py-3 text-xs font-black uppercase tracking-wider shadow-[4px_4px_0_#24334c] transition hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
         >
-          Get Started
-        </a>
-      </nav>
+          Start Scanning ↗
+        </Link>
+      </header>
 
       {/* Hero */}
-      <section
-        id="about"
-        className="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-24 pt-12 lg:grid-cols-2 lg:px-12 lg:pb-32 lg:pt-20"
-      >
-        <div>
-          <span className="mb-7 inline-flex rounded-full border border-[#dce8dc] bg-[#eef4ec] px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#527d60]">
-            Your Beauty, Your Colors
-          </span>
+      <section className="relative mx-auto max-w-7xl px-5 pb-16 pt-8 md:px-10 md:pt-12">
+        <div className="relative overflow-hidden border-[5px] border-[#24334c] bg-[#477bd2] shadow-[10px_10px_0_#24334c]">
+          <div className="absolute inset-0 opacity-20" style={{
+            backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
+            backgroundSize: "5px 5px",
+          }} />
 
-          <h1 className="max-w-xl text-5xl leading-[1.12] font-semibold tracking-tight md:text-7xl">
-            Discover the
-            <span className="block font-serif font-normal italic text-[#789b7d]">
-              Colors
-            </span>
-            That Define You.
-          </h1>
+          <div className="relative grid items-center gap-8 px-7 py-12 md:grid-cols-[1.1fr_0.9fr] md:px-14 md:py-20">
+            <div className="relative z-10">
+              <span className="inline-block -rotate-2 border-2 border-[#24334c] bg-[#f7d36b] px-4 py-2 text-[10px] font-black tracking-[0.2em] text-[#24334c] shadow-[3px_3px_0_#24334c]">
+                YOUR BEAUTY, YOUR RULES!
+              </span>
 
-          <p className="mt-7 max-w-lg text-base leading-8 text-[#78877b]">
-            Temukan personal color-mu, eksplorasi warna makeup yang sesuai,
-            dan kenali kecantikan unikmu bersama ColorMate.
-          </p>
+              <h1 className="mt-7 max-w-2xl text-5xl font-black uppercase leading-[0.95] tracking-tight text-white md:text-7xl lg:text-8xl">
+                FIND YOUR
+                <span className="mt-2 block text-[#f8d66e]">COLOR</span>
+                <span className="block text-white">STORY!</span>
+              </h1>
 
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <a
-              id="start"
-              href="#how-it-works"
-              className="rounded-full bg-[#527d60] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-[#527d60]/15 transition hover:-translate-y-1 hover:bg-[#3f674d]"
-            >
-              Start Your Analysis →
-            </a>
-            <a
-              href="#features"
-              className="rounded-full border border-[#dce5d9] px-8 py-4 text-sm font-semibold transition hover:bg-[#eef4ec]"
-            >
-              Explore Features
-            </a>
-          </div>
+              <p className="mt-7 max-w-lg text-sm font-medium leading-7 text-white md:text-base">
+                Setiap wajah punya cerita warna yang unik. Yuk, temukan
+                personal color-mu dan eksplorasi makeup yang paling cocok
+                untukmu bersama ColorMate.
+              </p>
 
-          <div className="mt-12 flex items-center gap-4">
-            <div className="flex -space-x-2">
-              {["#c9a58e", "#e2c3a6", "#a87862", "#d6aa91"].map(
-                (color, index) => (
-                  <div
-                    key={index}
-                    className="h-9 w-9 rounded-full border-2 border-white"
+              <div className="mt-9 flex flex-wrap gap-4">
+                <Link
+                  href="/scan"
+                  className="border-2 border-[#24334c] bg-[#f7d36b] px-7 py-4 text-sm font-black uppercase text-[#24334c] shadow-[5px_5px_0_#24334c] transition hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+                >
+                  Let's Discover! →
+                </Link>
+
+                <a
+                  href="#features"
+                  className="border-2 border-white bg-white/10 px-7 py-4 text-sm font-black uppercase text-white transition hover:bg-white hover:text-[#24334c]"
+                >
+                  Explore More
+                </a>
+              </div>
+            </div>
+
+            {/* Color illustration */}
+            <div className="relative mx-auto w-full max-w-md">
+              <div className="absolute -right-2 top-2 rotate-12 border-2 border-[#24334c] bg-[#f7d36b] px-4 py-3 text-xs font-black shadow-[4px_4px_0_#24334c]">
+                ✦ YOUR COLOR MAGIC ✦
+              </div>
+
+              <div className="relative mx-auto flex aspect-square max-w-[370px] items-center justify-center rounded-full border-[5px] border-[#24334c] bg-[#f5dfc5] shadow-[8px_8px_0_#24334c]">
+                <div className="absolute h-[75%] w-[75%] rounded-full border-2 border-dashed border-[#24334c]/30" />
+
+                <div className="relative flex h-48 w-40 items-center justify-center rounded-[48%] border-[4px] border-[#24334c] bg-[#c99374] shadow-[5px_5px_0_#24334c] md:h-56 md:w-48">
+                  <div className="absolute left-9 top-[42%] h-3 w-3 rounded-full bg-[#24334c]" />
+                  <div className="absolute right-9 top-[42%] h-3 w-3 rounded-full bg-[#24334c]" />
+                  <div className="absolute top-[58%] h-6 w-10 rounded-full border-b-[4px] border-[#914f4a]" />
+                  <div className="absolute -bottom-5 h-20 w-56 rounded-t-[50%] border-t-4 border-[#24334c] bg-[#66896b]" />
+                </div>
+
+                <div className="absolute -left-4 top-12 h-16 w-16 rotate-[-15deg] rounded-full border-2 border-[#24334c] bg-[#e7a1a0] shadow-[3px_3px_0_#24334c]">
+                  <span className="flex h-full items-center justify-center text-3xl">✿</span>
+                </div>
+                <div className="absolute -bottom-3 right-5 rotate-12 border-2 border-[#24334c] bg-white px-3 py-2 text-xs font-black shadow-[3px_3px_0_#24334c]">
+                  BE YOU!
+                </div>
+              </div>
+
+              <div className="mt-8 flex justify-center gap-3">
+                {["#d9a77e", "#e8c2a5", "#a87968", "#a6b38f", "#748caa"].map((color) => (
+                  <span
+                    key={color}
+                    className="h-10 w-10 rotate-[-8deg] border-2 border-[#24334c] shadow-[2px_2px_0_#24334c] md:h-12 md:w-12"
                     style={{ backgroundColor: color }}
                   />
-                )
-              )}
-            </div>
-            <p className="text-xs text-[#879187]">
-              Discover your unique beauty
-            </p>
-          </div>
-        </div>
-
-        {/* Visual Preview */}
-        <div className="relative mx-auto w-full max-w-lg">
-          <div className="absolute -inset-5 rounded-[45%] bg-[#e7eee1] blur-2xl" />
-
-          <div className="relative overflow-hidden rounded-[2rem] border border-white bg-[#e9eee4] p-5 shadow-xl shadow-[#526c52]/10">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">Your Color Journey</span>
-              <span className="rounded-full bg-white/80 px-3 py-1 text-xs text-[#527d60]">
-                COLOR ANALYSIS
-              </span>
-            </div>
-
-            <div className="mt-5 flex min-h-[350px] items-center justify-center rounded-2xl bg-gradient-to-br from-[#f6e9db] via-[#e7d4c0] to-[#d6c6ad]">
-              <div className="relative flex h-64 w-52 items-center justify-center rounded-[48%] bg-[#c69d7f] shadow-inner">
-                <div className="absolute top-20 left-10 h-2 w-3 rounded-full bg-[#624c3d]" />
-                <div className="absolute top-20 right-10 h-2 w-3 rounded-full bg-[#624c3d]" />
-                <div className="absolute top-32 h-7 w-10 rounded-full border-b-4 border-[#8d504c]" />
-                <div className="absolute -bottom-3 h-24 w-64 rounded-t-[50%] bg-[#527d60]" />
-              </div>
-            </div>
-
-            <div className="mt-5 rounded-2xl bg-white p-5">
-              <p className="text-xs tracking-widest text-[#8b9a89]">
-                YOUR PERSONAL COLOR
-              </p>
-              <div className="mt-2 flex items-center justify-between">
-                <span className="font-serif text-2xl italic">Discover yours</span>
-                <span className="text-xl text-[#82a78b]">✧</span>
-              </div>
-              <div className="mt-4 flex gap-2">
-                {["#d7b89b", "#b58c79", "#a9b69a", "#d3c1aa", "#879d84"].map(
-                  (color) => (
-                    <div
-                      key={color}
-                      className="h-9 flex-1 rounded-lg"
-                      style={{ backgroundColor: color }}
-                    />
-                  )
-                )}
+                ))}
               </div>
             </div>
           </div>
-          <div className="absolute -right-4 top-24 rounded-xl bg-white px-4 py-3 text-xs font-medium shadow-lg">
-            ✨ Your beauty, your palette
+
+          <div className="relative flex flex-wrap items-center justify-between gap-3 border-t-[4px] border-[#24334c] bg-[#f7d36b] px-6 py-4 text-[10px] font-black tracking-[0.2em] md:px-10">
+            <span>COLOR YOUR WORLD</span>
+            <span>✦ PERSONAL COLOR ANALYSIS ✦</span>
+            <span>EST. 2026</span>
           </div>
         </div>
       </section>
 
       {/* Features */}
-      <section id="features" className="bg-white px-6 py-24 lg:px-12">
+      <section id="features" className="relative bg-[#fff5e5] px-5 py-20 md:px-10 md:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-xl text-center">
-            <p className="text-xs font-semibold tracking-[0.2em] text-[#82a78b]">
-              WHAT COLORMATE OFFERS
-            </p>
-            <h2 className="mt-4 font-serif text-4xl">
-              Beauty begins with understanding your colors.
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-block rotate-[-2deg] bg-[#d99b58] px-4 py-2 text-xs font-black tracking-[0.2em] text-white">
+              THE COLORMATE EXPERIENCE
+            </span>
+            <h2 className="mt-6 text-4xl font-black uppercase leading-tight md:text-6xl">
+              MORE THAN JUST
+              <span className="block text-[#477bd2]">A PRETTY COLOR!</span>
             </h2>
-            <p className="mt-4 text-sm leading-7 text-[#879187]">
-              Satu pengalaman untuk mengenal warna, memilih makeup, dan
-              menemukan inspirasi kecantikanmu.
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#68748a]">
+              Satu tempat untuk mengenal warna personal, mencari inspirasi
+              makeup, dan mendapatkan teman konsultasi kecantikan.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {features.map((feature) => (
-              <div
+          <div className="mt-14 grid gap-7 md:grid-cols-3">
+            {features.map((feature, index) => (
+              <Link
+                href="/scan"
                 key={feature.number}
-                className="rounded-3xl border border-[#edf0e9] bg-[#fafbf7] p-8 transition hover:-translate-y-1 hover:shadow-lg"
+                className={`group relative border-[3px] border-[#24334c] ${feature.color} p-7 shadow-[7px_7px_0_#24334c] transition hover:-translate-y-2 hover:shadow-[10px_10px_0_#24334c]`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-3xl text-[#82a78b]">
-                    {feature.icon}
-                  </span>
-                  <span className="text-xs text-[#a5afa1]">
+                <div className="flex items-start justify-between">
+                  <span className="text-5xl font-black">{feature.icon}</span>
+                  <span className="border-2 border-[#24334c] bg-white px-3 py-1 text-xs font-black">
                     {feature.number}
                   </span>
                 </div>
-                <h3 className="mt-8 text-lg font-semibold">
+                <p className="mt-9 text-[10px] font-black tracking-[0.2em] text-[#68748a]">
+                  {feature.tag}
+                </p>
+                <h3 className="mt-3 text-2xl font-black leading-tight">
                   {feature.title}
                 </h3>
-                <p className="mt-3 text-sm leading-7 text-[#879187]">
+                <p className="mt-4 text-sm leading-7 text-[#56647b]">
                   {feature.description}
                 </p>
+                <div className="mt-7 flex items-center justify-between border-t-2 border-[#24334c]/20 pt-4 text-xs font-black uppercase">
+                  <span>Explore feature</span>
+                  <span className="text-xl transition group-hover:translate-x-2">→</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Color guide */}
+      <section id="palettes" className="relative bg-[#dce4d6] px-5 py-20 md:px-10 md:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2">
+          <div>
+            <span className="inline-block rotate-2 border-2 border-[#24334c] bg-[#f7d36b] px-4 py-2 text-xs font-black tracking-widest shadow-[3px_3px_0_#24334c]">
+              A LITTLE COLOR GUIDE
+            </span>
+            <h2 className="mt-7 text-4xl font-black uppercase leading-[1.05] md:text-6xl">
+              FOUR SEASONS.
+              <span className="block text-[#477bd2]">ENDLESS BEAUTY.</span>
+            </h2>
+            <p className="mt-6 max-w-lg text-sm leading-7 text-[#56647b]">
+              Dalam konsep personal color, palet warna sering dikelompokkan
+              menjadi Spring, Summer, Autumn, dan Winter. Setiap kelompok
+              memiliki karakter warna yang berbeda.
+            </p>
+            <Link
+              href="/scan"
+              className="mt-8 inline-block border-2 border-[#24334c] bg-[#24334c] px-7 py-4 text-sm font-black uppercase text-white shadow-[5px_5px_0_#477bd2] transition hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+            >
+              Discover My Palette ↗
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-5">
+            {palettes.map((palette, index) => (
+              <div
+                key={palette.name}
+                className={`border-[3px] border-[#24334c] bg-[#fff5e5] p-4 shadow-[5px_5px_0_#24334c] ${
+                  index % 2 === 0 ? "rotate-[-2deg]" : "rotate-[2deg]"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-black uppercase">{palette.name}</h3>
+                  <span className="text-xs font-bold">0{index + 1}</span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {palette.colors.map((color) => (
+                    <div
+                      key={color}
+                      className="h-14 border-2 border-[#24334c]/20 md:h-20"
+                      style={{ backgroundColor: color }}
+                    />
+                  ))}
+                </div>
               </div>
             ))}
           </div>
@@ -199,59 +257,66 @@ export default function Home() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="px-6 py-24 lg:px-12">
-        <div className="mx-auto max-w-7xl text-center">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#82a78b]">
-            SIMPLE & PERSONAL
-          </p>
-          <h2 className="mt-4 font-serif text-4xl">
-            Your journey starts here.
-          </h2>
+      <section id="how-it-works" className="bg-[#fff5e5] px-5 py-20 md:px-10 md:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center">
+            <span className="text-xs font-black tracking-[0.25em] text-[#d99b58]">
+              EASY AS 1, 2, 3!
+            </span>
+            <h2 className="mt-4 text-4xl font-black uppercase md:text-6xl">
+              YOUR COLOR JOURNEY
+            </h2>
+          </div>
 
-          <div className="mt-14 grid gap-8 text-left md:grid-cols-3">
+          <div className="mt-14 grid gap-8 md:grid-cols-3">
             {[
-              ["01", "Scan Your Face", "Gunakan kamera HP untuk mengambil foto wajah."],
-              ["02", "Discover Your Color", "Dapatkan hasil analisis personal color."],
-              ["03", "Explore Your Beauty", "Lihat rekomendasi makeup dan konsultasikan dengan AI."],
-            ].map(([number, title, description]) => (
-              <div key={number} className="border-t border-[#dce5d9] pt-6">
-                <span className="text-sm text-[#82a78b]">{number}</span>
-                <h3 className="mt-4 text-xl font-semibold">{title}</h3>
-                <p className="mt-3 text-sm leading-7 text-[#879187]">
-                  {description}
-                </p>
+              ["01", "SCAN YOUR FACE", "Ambil foto menggunakan kamera atau upload foto wajah."],
+              ["02", "DISCOVER YOUR COLOR", "Sistem AI akan memproses foto dan memberikan hasil prediksi."],
+              ["03", "EXPLORE YOUR BEAUTY", "Jelajahi inspirasi warna makeup dan konsultasi kecantikan."],
+            ].map(([number, title, description], index) => (
+              <div key={number} className="relative border-t-[4px] border-[#24334c] pt-7">
+                <span className="text-6xl font-black text-[#d99b58]">{number}</span>
+                <h3 className="mt-5 text-xl font-black">{title}</h3>
+                <p className="mt-3 text-sm leading-7 text-[#68748a]">{description}</p>
+                {index !== 2 && (
+                  <span className="absolute right-0 top-8 hidden text-4xl font-black text-[#477bd2] md:block">→</span>
+                )}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="px-6 pb-20 lg:px-12">
-        <div className="mx-auto max-w-7xl rounded-[2rem] bg-[#527d60] px-8 py-16 text-center text-white md:px-16">
-          <p className="text-xs tracking-[0.2em] text-[#d7e6d5]">
-            MEET YOUR COLORS
-          </p>
-          <h2 className="mx-auto mt-5 max-w-2xl font-serif text-4xl leading-tight md:text-5xl">
-            Your beauty is unique. Let your colors tell the story.
+      {/* Final CTA */}
+      <section className="bg-[#477bd2] px-5 py-20 md:px-10 md:py-28">
+        <div className="mx-auto max-w-7xl border-[4px] border-[#24334c] bg-[#f7d36b] px-7 py-14 text-center shadow-[9px_9px_0_#24334c] md:px-16 md:py-20">
+          <span className="text-xs font-black tracking-[0.3em]">THIS IS YOUR BEAUTY ERA!</span>
+          <h2 className="mx-auto mt-6 max-w-3xl text-4xl font-black uppercase leading-tight md:text-6xl">
+            READY TO FIND YOUR SIGNATURE COLORS?
           </h2>
-          <a
-            href="#start"
-            className="mt-8 inline-block rounded-full bg-white px-8 py-4 text-sm font-semibold text-[#527d60] transition hover:bg-[#edf4e9]"
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#56647b]">
+            Mulai perjalanan personal color-mu sekarang. Temukan warna yang
+            membuatmu semakin percaya diri.
+          </p>
+          <Link
+            href="/scan"
+            className="mt-9 inline-block border-[3px] border-[#24334c] bg-[#24334c] px-9 py-4 text-sm font-black uppercase text-white shadow-[5px_5px_0_#477bd2] transition hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
           >
-            Discover Your Colors →
-          </a>
+            Start My Color Journey →
+          </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#e8ede4] bg-white px-6 py-8 lg:px-12">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-[#879187] md:flex-row">
-          <span className="text-xl font-bold text-[#253d32]">
-            color<span className="text-[#82a78b]">mate.</span>
-          </span>
-          <span>Discover your colors. Celebrate your beauty.</span>
-          <span>© 2026 ColorMate</span>
+      <footer className="bg-[#d99b58] px-5 py-8 md:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
+          <Link href="/" className="text-2xl font-black">
+            color<span className="text-white">mate.</span>
+          </Link>
+          <p className="text-xs font-bold text-[#fff5e5]">
+            DISCOVER YOUR COLORS. CELEBRATE YOUR BEAUTY.
+          </p>
+          <p className="text-xs font-bold">© 2026 COLORMATE</p>
         </div>
       </footer>
     </main>
