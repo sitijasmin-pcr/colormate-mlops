@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import random
 import json
 
@@ -28,12 +28,12 @@ MANIFEST_PATH = (
     / "armocromia_split_seed42.csv"
 )
 
-OUTPUT_DIR = ROOT / "reports" / "experiments" / "resnet18_experiment02"
+OUTPUT_DIR = ROOT / "reports" / "experiments" / "resnet18_experiment03"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 CHECKPOINT_PATH = (
     ROOT / "models" / "checkpoints"
-    / "colormate_resnet18_experiment02.pt"
+    / "colormate_resnet18_experiment03.pt"
 )
 CHECKPOINT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
@@ -44,7 +44,11 @@ HEAD_EPOCHS = 3
 HEAD_LEARNING_RATE = 0.001
 BACKBONE_LEARNING_RATE = 0.00001
 CLASSIFIER_LEARNING_RATE = 0.0001
-WEIGHT_DECAY = 0.0001
+WEIGHT_DECAY = 0.001
+DROPOUT_RATE = 0.4
+SCHEDULER_FACTOR = 0.5
+SCHEDULER_PATIENCE = 2
+MIN_LEARNING_RATE = 0.000001
 PATIENCE = 6
 NUM_WORKERS = 0
 
@@ -68,7 +72,7 @@ DEVICE = torch.device(
 )
 
 print("=" * 65)
-print("COLORMATE RESNET18 - EXPERIMENT 02")
+print("COLORMATE RESNET18 - EXPERIMENT 03")
 print("=" * 65)
 
 print("Device:", DEVICE)
@@ -231,9 +235,9 @@ weights = ResNet18_Weights.DEFAULT
 
 model = resnet18(weights=weights)
 
-model.fc = nn.Linear(
-    model.fc.in_features,
-    num_classes,
+model.fc = nn.Sequential(
+    nn.Dropout(p=DROPOUT_RATE),
+    nn.Linear(model.fc.in_features, num_classes),
 )
 
 model = model.to(DEVICE)
@@ -287,6 +291,10 @@ optimizer = torch.optim.AdamW(
     weight_decay=WEIGHT_DECAY,
 )
 
+scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+    optimizer, mode="min", factor=SCHEDULER_FACTOR,
+    patience=SCHEDULER_PATIENCE, min_lr=MIN_LEARNING_RATE,
+)
 
 # =====================================================
 # TRAINING FUNCTION
@@ -414,11 +422,17 @@ for epoch in range(EPOCHS):
             weight_decay=WEIGHT_DECAY,
         )
 
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, mode="min", factor=SCHEDULER_FACTOR,
+            patience=SCHEDULER_PATIENCE, min_lr=MIN_LEARNING_RATE,
+        )
+
         print("\\nStage 2: Unfreeze layer4 + classifier")
 
     train_loss, train_acc, train_f1 = train_one_epoch()
 
     val_loss, val_acc, val_f1 = validate()
+    scheduler.step(val_loss)
 
     history.append({
         "epoch": epoch + 1,
@@ -453,12 +467,13 @@ for epoch in range(EPOCHS):
         epochs_without_improvement = 0
 
         torch.save({
-            "experiment": "resnet18_experiment02",
+            "experiment": "resnet18_experiment03",
             "architecture": "resnet18",
             "pretrained": "ImageNet1K_V1",
             "epoch": epoch + 1,
             "model_state_dict": model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
+            "scheduler_state_dict": scheduler.state_dict(),
             "class_names": class_names,
             "num_classes": num_classes,
             "seed": SEED,
@@ -473,6 +488,11 @@ for epoch in range(EPOCHS):
                 "backbone_learning_rate": BACKBONE_LEARNING_RATE,
                 "classifier_learning_rate": CLASSIFIER_LEARNING_RATE,
                 "weight_decay": WEIGHT_DECAY,
+                "dropout_rate": DROPOUT_RATE,
+                "scheduler": "ReduceLROnPlateau",
+                "scheduler_factor": SCHEDULER_FACTOR,
+                "scheduler_patience": SCHEDULER_PATIENCE,
+                "min_learning_rate": MIN_LEARNING_RATE,
                 "epochs": EPOCHS,
                 "patience": PATIENCE,
                 "augmentation": [
@@ -505,7 +525,7 @@ pd.DataFrame(history).to_csv(
 )
 
 summary = {
-    "experiment": "ResNet18 Experiment 02",
+    "experiment": "ResNet18 Experiment 03",
     "selection_metric": "validation_macro_f1",
     "best_val_macro_f1": best_val_macro_f1,
     "best_val_loss": best_val_loss,
