@@ -1,0 +1,9 @@
+{
+    "experiment": "ResNet18 Experiment 02",
+    "selection_metric": "validation_macro_f1",
+    "best_val_macro_f1": 0.3739328138418428,
+    "best_val_loss": 1.9381889493841873,
+    "best_epoch": 20,
+    "checkpoint": "C:\\Users\\YASMIN\\Documents\\colormate-mlops\\models\\checkpoints\\colormate_resnet18_experiment02.pt",
+    "history": "C:\\Users\\YASMIN\\Documents\\colormate-mlops\\reports\\experiments\\resnet18_experiment02\\training_history.csv"
+}

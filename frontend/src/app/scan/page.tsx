@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import VirtualMakeupTryOn from "./components/VirtualMakeupTryOn";
@@ -403,24 +403,26 @@ export default function ScanPage() {
     ? result.analysis.confidence_score * 100
     : 0;
 
+  const currentStep = result ? 3 : photo ? 2 : 1;
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fff5e5] text-[#24334c]">
+    <main className="min-h-screen overflow-hidden bg-[#FFFAF7] text-[#39283D]">
       {/* Decorative background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -right-24 top-40 h-72 w-72 rounded-full bg-[#f5c9a5]/40 blur-3xl" />
-        <div className="absolute -left-24 bottom-20 h-80 w-80 rounded-full bg-[#dce4d6]/70 blur-3xl" />
+        <div className="absolute -right-24 top-40 h-72 w-72 rounded-full bg-[#F3E2E5]/40 blur-3xl" />
+        <div className="absolute -left-24 bottom-20 h-80 w-80 rounded-full bg-[#D9C9DF]/70 blur-3xl" />
       </div>
 
       {/* NAVIGATION */}
-      <nav className="relative z-10 border-b-2 border-[#24334c] bg-[#fff5e5]">
+      <nav className="relative z-10 border-b-2 border-[#39283D] bg-[#FFFAF7]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8">
           <Link href="/" className="text-2xl font-black tracking-tight">
-            color<span className="text-[#d99b58]">mate.</span>
+            color<span className="text-[#80617F]">mate.</span>
           </Link>
 
           <Link
             href="/"
-            className="rounded-full border-2 border-[#24334c] bg-white px-5 py-2.5 text-xs font-extrabold uppercase tracking-wide shadow-[3px_3px_0px_#24334c] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#24334c]"
+            className="rounded-full border-2 border-[#39283D] bg-white px-5 py-2.5 text-xs font-extrabold uppercase tracking-wide shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 hover:shadow-lg shadow-[#39283D]/10"
           >
             â† Back Home
           </Link>
@@ -430,30 +432,72 @@ export default function ScanPage() {
       <section className="relative z-10 mx-auto max-w-7xl px-5 pb-20 pt-10 md:px-8 md:pt-16">
         {/* PAGE INTRO */}
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-block -rotate-2 border-2 border-[#24334c] bg-[#dce4d6] px-4 py-2 text-[10px] font-black tracking-[0.2em] shadow-[3px_3px_0px_#24334c]">
+          <span className="inline-block -rotate-2 border-2 border-[#39283D] bg-[#D9C9DF] px-4 py-2 text-[10px] font-black tracking-[0.2em] shadow-lg shadow-[#39283D]/10">
             âœ¦ YOUR PERSONAL BEAUTY JOURNAL âœ¦
           </span>
 
           <h1 className="mt-8 text-4xl font-black uppercase leading-[1.08] tracking-tight sm:text-5xl md:text-7xl">
             Discover your
-            <span className="mt-2 block font-serif font-normal italic normal-case text-[#477bd2]">
+            <span className="mt-2 block font-serif font-normal italic normal-case text-[#80617F]">
               perfect colors.
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#596579] md:text-base">
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#887D89] md:text-base">
             Let&apos;s find your personal color! Ambil foto wajahmu dan
             dapatkan inspirasi warna makeup yang bisa kamu eksplorasi.
           </p>
         </div>
 
+        {/* ANALYSIS PROGRESS */}
+        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-3 gap-3">
+          {[
+            { number: 1, title: "Your Photo", description: "Ambil atau upload foto" },
+            { number: 2, title: "AI Analysis", description: "Persetujuan dan proses AI" },
+            { number: 3, title: "Your Results", description: "Personal color dan makeup" },
+          ].map((step) => {
+            const completed = currentStep > step.number;
+            const active = currentStep === step.number;
+
+            return (
+              <div
+                key={step.number}
+                aria-current={active ? "step" : undefined}
+                className={`rounded-2xl border p-4 text-center transition ${
+                  active
+                    ? "border-[#80617F] bg-[#F3E2E5] shadow-md shadow-[#39283D]/10"
+                    : completed
+                      ? "border-[#D9C9DF] bg-white"
+                      : "border-[#E8E0E8] bg-white/70"
+                }`}
+              >
+                <div
+                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
+                    active || completed
+                      ? "bg-[#80617F] text-white"
+                      : "bg-[#F3E2E5] text-[#887D89]"
+                  }`}
+                >
+                  {completed ? "✓" : step.number}
+                </div>
+                <h3 className="mt-3 text-xs font-bold text-[#39283D] sm:text-sm">
+                  {step.title}
+                </h3>
+                <p className="mt-1 hidden text-xs text-[#887D89] sm:block">
+                  {step.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
         {/* MAIN CONTENT */}
         <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           {/* CAMERA PANEL */}
-          <section className="relative rounded-[2rem] border-[3px] border-[#24334c] bg-white p-4 shadow-[8px_8px_0px_#24334c] md:p-6">
+          <section className="relative rounded-[2rem] border border-[#39283D] bg-white p-4 shadow-lg shadow-[#39283D]/10 md:p-6">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
-                <span className="text-[10px] font-black tracking-[0.2em] text-[#d99b58]">
+                <span className="text-[10px] font-black tracking-[0.2em] text-[#80617F]">
                   STEP 01
                 </span>
                 <h2 className="mt-1 text-xl font-black uppercase">
@@ -461,12 +505,12 @@ export default function ScanPage() {
                 </h2>
               </div>
 
-              <span className="rotate-2 rounded-full border-2 border-[#24334c] bg-[#f5c9a5] px-3 py-2 text-[10px] font-black uppercase">
+              <span className="rotate-2 rounded-full border-2 border-[#39283D] bg-[#F3E2E5] px-3 py-2 text-[10px] font-black uppercase">
                 Photo studio âœ¦
               </span>
             </div>
 
-            <div className="relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-[1.5rem] border-2 border-[#24334c] bg-[#dce4d6] sm:min-h-[450px]">
+            <div className="relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-[1.5rem] border-2 border-[#39283D] bg-[#D9C9DF] sm:min-h-[450px]">
               {photo ? (
                 <img
                   src={photo}
@@ -484,7 +528,7 @@ export default function ScanPage() {
                   />
 
                   {!cameraReady && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#24334c]/80 p-6 text-center text-white">
+                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#39283D]/80 p-6 text-center text-white">
                       <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
                       <p className="font-bold">Preparing your camera...</p>
                       <p className="mt-2 text-xs text-white/75">
@@ -501,7 +545,7 @@ export default function ScanPage() {
                 </>
               ) : (
                 <div className="px-6 py-12 text-center">
-                  <div className="mx-auto flex h-28 w-28 rotate-3 items-center justify-center rounded-full border-[3px] border-[#24334c] bg-[#f5c9a5] text-5xl shadow-[5px_5px_0px_#24334c]">
+                  <div className="mx-auto flex h-28 w-28 rotate-3 items-center justify-center rounded-full border border-[#39283D] bg-[#F3E2E5] text-5xl shadow-lg shadow-[#39283D]/10">
                     ðŸ“¸
                   </div>
 
@@ -509,7 +553,7 @@ export default function ScanPage() {
                     Ready for your close-up?
                   </h3>
 
-                  <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-[#596579]">
+                  <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-[#887D89]">
                     Aktifkan webcam atau upload foto wajahmu untuk memulai
                     personal color analysis.
                   </p>
@@ -535,7 +579,7 @@ export default function ScanPage() {
                   type="button"
                   onClick={resetPhoto}
                   disabled={analyzing}
-                  className="rounded-full border-2 border-[#24334c] bg-white px-6 py-3 text-xs font-black uppercase shadow-[3px_3px_0px_#24334c] transition hover:-translate-y-0.5 disabled:opacity-50"
+                  className="rounded-full border-2 border-[#39283D] bg-white px-6 py-3 text-xs font-black uppercase shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:opacity-50"
                 >
                   â†» Retake Photo
                 </button>
@@ -545,7 +589,7 @@ export default function ScanPage() {
                     type="button"
                     onClick={capturePhoto}
                     disabled={!cameraReady || loading}
-                    className="rounded-full border-2 border-[#24334c] bg-[#477bd2] px-7 py-3 text-xs font-black uppercase text-white shadow-[4px_4px_0px_#24334c] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-full border-2 border-[#39283D] bg-[#80617F] px-7 py-3 text-xs font-black uppercase text-white shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {cameraReady ? "âœ¦ Capture Photo" : "Camera Loading..."}
                   </button>
@@ -553,7 +597,7 @@ export default function ScanPage() {
                   <button
                     type="button"
                     onClick={stopCamera}
-                    className="rounded-full border-2 border-[#24334c] bg-white px-6 py-3 text-xs font-black uppercase shadow-[3px_3px_0px_#24334c]"
+                    className="rounded-full border-2 border-[#39283D] bg-white px-6 py-3 text-xs font-black uppercase shadow-lg shadow-[#39283D]/10"
                   >
                     Stop Camera
                   </button>
@@ -563,14 +607,14 @@ export default function ScanPage() {
                   type="button"
                   onClick={startCamera}
                   disabled={loading || analyzing}
-                  className="rounded-full border-2 border-[#24334c] bg-[#477bd2] px-7 py-3 text-xs font-black uppercase text-white shadow-[4px_4px_0px_#24334c] transition hover:-translate-y-0.5 disabled:opacity-50"
+                  className="rounded-full border-2 border-[#39283D] bg-[#80617F] px-7 py-3 text-xs font-black uppercase text-white shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:opacity-50"
                 >
                   {loading ? "Opening Camera..." : "â—Ž Open Camera"}
                 </button>
               )}
 
               <label
-                className={`cursor-pointer rounded-full border-2 border-[#24334c] bg-[#f5c9a5] px-6 py-3 text-xs font-black uppercase shadow-[3px_3px_0px_#24334c] transition hover:-translate-y-0.5 ${
+                className={`cursor-pointer rounded-full border-2 border-[#39283D] bg-[#F3E2E5] px-6 py-3 text-xs font-black uppercase shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 ${
                   analyzing || loading
                     ? "pointer-events-none opacity-50"
                     : ""
@@ -588,7 +632,7 @@ export default function ScanPage() {
               </label>
             </div>
 
-            <p className="mt-4 text-center text-[10px] leading-5 text-[#849084]">
+            <p className="mt-4 text-center text-[10px] leading-5 text-[#887D89]">
               Supported formats: JPG, PNG, WebP Â· Maximum size: 5 MB
             </p>
           </section>
@@ -596,7 +640,7 @@ export default function ScanPage() {
           {/* SIDE INFORMATION */}
           <aside className="space-y-6">
             {/* TIPS */}
-            <div className="rotate-[0.5deg] rounded-[1.8rem] border-[3px] border-[#24334c] bg-[#f5c9a5] p-6 shadow-[6px_6px_0px_#24334c]">
+            <div className="rotate-[0.5deg] rounded-[1.8rem] border border-[#39283D] bg-[#F3E2E5] p-6 shadow-lg shadow-[#39283D]/10">
               <span className="text-[10px] font-black tracking-[0.2em]">
                 âœ‚ LITTLE BEAUTY NOTES
               </span>
@@ -630,14 +674,14 @@ export default function ScanPage() {
             </div>
 
             {/* PRIVACY */}
-            <div className="-rotate-[0.5deg] rounded-[1.8rem] border-[3px] border-[#24334c] bg-[#dce4d6] p-6 shadow-[6px_6px_0px_#24334c]">
+            <div className="-rotate-[0.5deg] rounded-[1.8rem] border border-[#39283D] bg-[#D9C9DF] p-6 shadow-lg shadow-[#39283D]/10">
               <span className="text-3xl">ðŸ”’</span>
 
               <h2 className="mt-3 text-xl font-black uppercase">
                 Your privacy matters
               </h2>
 
-              <p className="mt-3 text-xs leading-6 text-[#596579]">
+              <p className="mt-3 text-xs leading-6 text-[#887D89]">
                 Foto diproses oleh server ColorMate setelah kamu memberikan
                 persetujuan. Fitur ini mengirimkan foto dengan
                 storage_consent false, sehingga tidak meminta penyimpanan
@@ -647,8 +691,8 @@ export default function ScanPage() {
 
             {/* CONSENT AND ANALYSIS */}
             {photo && !result && (
-              <div className="rounded-[1.8rem] border-[3px] border-[#24334c] bg-white p-6 shadow-[6px_6px_0px_#24334c]">
-                <span className="text-[10px] font-black tracking-[0.2em] text-[#d99b58]">
+              <div className="rounded-[1.8rem] border border-[#39283D] bg-white p-6 shadow-lg shadow-[#39283D]/10">
+                <span className="text-[10px] font-black tracking-[0.2em] text-[#80617F]">
                   STEP 02
                 </span>
 
@@ -656,13 +700,13 @@ export default function ScanPage() {
                   Ready to discover?
                 </h2>
 
-                <p className="mt-3 text-xs leading-6 text-[#596579]">
+                <p className="mt-3 text-xs leading-6 text-[#887D89]">
                   Foto sudah siap! Berikan persetujuan agar sistem AI
                   ColorMate dapat memproses foto untuk analisis personal
                   color.
                 </p>
 
-                <label className="mt-5 flex cursor-pointer items-start gap-3 text-xs leading-6 text-[#596579]">
+                <label className="mt-5 flex cursor-pointer items-start gap-3 text-xs leading-6 text-[#887D89]">
                   <input
                     type="checkbox"
                     checked={processingConsent}
@@ -670,7 +714,7 @@ export default function ScanPage() {
                       setProcessingConsent(event.target.checked)
                     }
                     disabled={analyzing}
-                    className="mt-1 h-4 w-4 accent-[#477bd2]"
+                    className="mt-1 h-4 w-4 accent-[#80617F]"
                   />
 
                   <span>
@@ -684,7 +728,7 @@ export default function ScanPage() {
                   type="button"
                   onClick={analyzePhoto}
                   disabled={!processingConsent || analyzing}
-                  className="mt-6 w-full rounded-full border-2 border-[#24334c] bg-[#477bd2] px-5 py-4 text-xs font-black uppercase text-white shadow-[4px_4px_0px_#24334c] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-6 w-full rounded-full border-2 border-[#39283D] bg-[#80617F] px-5 py-4 text-xs font-black uppercase text-white shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {analyzing
                     ? "âœ¦ Analyzing your colors..."
@@ -692,7 +736,7 @@ export default function ScanPage() {
                 </button>
 
                 {analyzing && (
-                  <p className="mt-4 text-center text-xs text-[#849084]">
+                  <p className="mt-4 text-center text-xs text-[#887D89]">
                     Please wait. Your beauty analysis is in progress.
                   </p>
                 )}
@@ -705,7 +749,7 @@ export default function ScanPage() {
         {result && (
           <section className="mt-14">
             <div className="mx-auto max-w-4xl text-center">
-              <span className="inline-block rotate-2 border-2 border-[#24334c] bg-[#dce4d6] px-4 py-2 text-[10px] font-black tracking-[0.2em] shadow-[3px_3px_0px_#24334c]">
+              <span className="inline-block rotate-2 border-2 border-[#39283D] bg-[#D9C9DF] px-4 py-2 text-[10px] font-black tracking-[0.2em] shadow-lg shadow-[#39283D]/10">
                 âœ¦ YOUR RESULTS ARE HERE âœ¦
               </span>
 
@@ -713,40 +757,40 @@ export default function ScanPage() {
                 Your color story
               </h2>
 
-              <p className="mt-3 text-sm text-[#596579]">
+              <p className="mt-3 text-sm text-[#887D89]">
                 Here&apos;s what your ColorMate analysis discovered.
               </p>
             </div>
 
             {/* PREDICTION CARD */}
-            <div className="mx-auto mt-10 max-w-4xl rounded-[2rem] border-[3px] border-[#24334c] bg-white p-6 shadow-[8px_8px_0px_#24334c] md:p-10">
+            <div className="mx-auto mt-10 max-w-4xl rounded-[2rem] border border-[#39283D] bg-white p-6 shadow-lg shadow-[#39283D]/10 md:p-10">
               <div className="grid gap-8 md:grid-cols-[1fr_0.8fr] md:items-center">
                 <div>
-                  <span className="text-[10px] font-black tracking-[0.2em] text-[#d99b58]">
+                  <span className="text-[10px] font-black tracking-[0.2em] text-[#80617F]">
                     YOUR PERSONAL COLOR
                   </span>
 
-                  <h3 className="mt-3 text-4xl font-black uppercase leading-tight text-[#477bd2] md:text-5xl">
+                  <h3 className="mt-3 text-4xl font-black uppercase leading-tight text-[#80617F] md:text-5xl">
                     {formatColorName(result.analysis.predicted_class)}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-6 text-[#596579]">
+                  <p className="mt-3 text-sm leading-6 text-[#887D89]">
                     {result.message}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border-2 border-[#24334c] bg-[#dce4d6] p-5">
+                <div className="rounded-2xl border-2 border-[#39283D] bg-[#D9C9DF] p-5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs font-black uppercase">
                       AI confidence
                     </span>
-                    <strong className="text-xl font-black text-[#477bd2]">
+                    <strong className="text-xl font-black text-[#80617F]">
                       {confidence.toFixed(2)}%
                     </strong>
                   </div>
 
                   <div
-                    className="mt-4 h-4 overflow-hidden rounded-full border-2 border-[#24334c] bg-white"
+                    className="mt-4 h-4 overflow-hidden rounded-full border-2 border-[#39283D] bg-white"
                     role="progressbar"
                     aria-valuenow={confidence}
                     aria-valuemin={0}
@@ -754,7 +798,7 @@ export default function ScanPage() {
                     aria-label="AI confidence"
                   >
                     <div
-                      className="h-full bg-[#477bd2] transition-all duration-700"
+                      className="h-full bg-[#80617F] transition-all duration-700"
                       style={{
                         width: `${Math.min(100, Math.max(0, confidence))}%`,
                       }}
@@ -762,7 +806,7 @@ export default function ScanPage() {
                   </div>
 
                   {confidence < 50 && (
-                    <p className="mt-3 text-xs leading-5 text-[#596579]">
+                    <p className="mt-3 text-xs leading-5 text-[#887D89]">
                       Confidence prediksi masih rendah. Gunakan hasil ini
                       sebagai inspirasi awal, bukan penilaian personal
                       color yang pasti.
@@ -771,7 +815,7 @@ export default function ScanPage() {
                 </div>
               </div>
 
-              <div className="mt-8 grid gap-3 border-t-2 border-dashed border-[#dce4d6] pt-6 text-xs text-[#596579] sm:grid-cols-2">
+              <div className="mt-8 grid gap-3 border-t-2 border-dashed border-[#D9C9DF] pt-6 text-xs text-[#887D89] sm:grid-cols-2">
                 <p>
                   <strong>Model:</strong> {result.analysis.model}
                 </p>
@@ -797,14 +841,14 @@ export default function ScanPage() {
 
             {/* VIRTUAL MAKEUP STUDIO */}
             <div className="mx-auto mt-10 max-w-5xl text-center">
-              <div className="rounded-[1.8rem] border-[3px] border-[#24334c] bg-[#f5c9a5] p-6 shadow-[5px_5px_0px_#24334c]">
+              <div className="rounded-[1.8rem] border border-[#39283D] bg-[#F3E2E5] p-6 shadow-lg shadow-[#39283D]/10">
                 <p className="text-xs font-black tracking-widest">
                   VIRTUAL BEAUTY EXPERIENCE
                 </p>
                 <h3 className="mt-2 text-2xl font-black">
                   Try your recommended makeup
                 </h3>
-                <p className="mx-auto mt-2 max-w-xl text-sm text-[#596579]">
+                <p className="mx-auto mt-2 max-w-xl text-sm text-[#887D89]">
                   Coba berbagai warna lipstick, blush, dan eyeshadow
                   secara langsung melalui kamera.
                 </p>
@@ -812,7 +856,7 @@ export default function ScanPage() {
                   type="button"
                   onClick={() => setShowVirtualMakeup((current) => !current)}
                   disabled={!photo}
-                  className="mt-5 rounded-full border-2 border-[#24334c] bg-[#477bd2] px-7 py-3 text-xs font-black uppercase text-white shadow-[3px_3px_0px_#24334c] transition hover:-translate-y-0.5 disabled:opacity-50"
+                  className="mt-5 rounded-full border-2 border-[#39283D] bg-[#80617F] px-7 py-3 text-xs font-black uppercase text-white shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:opacity-50"
                 >
                   {showVirtualMakeup ? "Close Makeup Studio" : "Try Makeup Live"}
                 </button>
@@ -831,7 +875,7 @@ export default function ScanPage() {
             {/* MAKEUP RECOMMENDATIONS */}
             <div className="mx-auto mt-14 max-w-5xl">
               <div className="text-center">
-                <span className="text-[10px] font-black tracking-[0.2em] text-[#d99b58]">
+                <span className="text-[10px] font-black tracking-[0.2em] text-[#80617F]">
                   YOUR PERSONALIZED MAKEUP GUIDE
                 </span>
 
@@ -839,7 +883,7 @@ export default function ScanPage() {
                   Your beauty palette
                 </h3>
 
-                <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#596579]">
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#887D89]">
                   Eksplorasi warna makeup yang direkomendasikan berdasarkan
                   hasil personal color kamu.
                 </p>
@@ -855,8 +899,8 @@ export default function ScanPage() {
                     };
 
                     const backgrounds = [
-                      "bg-[#f5c9a5]",
-                      "bg-[#dce4d6]",
+                      "bg-[#F3E2E5]",
+                      "bg-[#D9C9DF]",
                       "bg-[#dce8fb]",
                       "bg-[#f7e6bc]",
                     ];
@@ -864,10 +908,10 @@ export default function ScanPage() {
                     return (
                       <article
                         key={item.category}
-                        className={`rounded-[1.8rem] border-[3px] border-[#24334c] p-6 shadow-[5px_5px_0px_#24334c] ${backgrounds[index % backgrounds.length]}`}
+                        className={`rounded-[1.8rem] border border-[#39283D] p-6 shadow-lg shadow-[#39283D]/10 ${backgrounds[index % backgrounds.length]}`}
                       >
                         <div className="flex items-center gap-4">
-                          <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#24334c] bg-white text-3xl">
+                          <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#39283D] bg-white text-3xl">
                             {info.emoji}
                           </div>
 
@@ -875,7 +919,7 @@ export default function ScanPage() {
                             <h4 className="text-xl font-black uppercase">
                               {info.title}
                             </h4>
-                            <p className="mt-1 text-xs text-[#596579]">
+                            <p className="mt-1 text-xs text-[#887D89]">
                               {info.description}
                             </p>
                           </div>
@@ -885,7 +929,7 @@ export default function ScanPage() {
                           {item.shades.map((shade) => (
                             <span
                               key={shade}
-                              className="rounded-full border-2 border-[#24334c] bg-white px-3 py-2 text-xs font-bold text-[#24334c]"
+                              className="rounded-full border-2 border-[#39283D] bg-white px-3 py-2 text-xs font-bold text-[#39283D]"
                             >
                               {shade}
                             </span>
@@ -897,8 +941,8 @@ export default function ScanPage() {
                 )}
               </div>
 
-              <div className="mt-6 rounded-[1.5rem] border-2 border-[#24334c] bg-[#fff5e5] p-5 text-xs leading-6 text-[#596579] shadow-[4px_4px_0px_#24334c]">
-                <strong className="text-[#24334c]">
+              <div className="mt-6 rounded-[1.5rem] border-2 border-[#39283D] bg-[#FFFAF7] p-5 text-xs leading-6 text-[#887D89] shadow-lg shadow-[#39283D]/10">
+                <strong className="text-[#39283D]">
                   A little reminder âœ¦
                 </strong>
                 <p className="mt-2">
@@ -916,7 +960,7 @@ export default function ScanPage() {
               <button
                 type="button"
                 onClick={resetPhoto}
-                className="rounded-full border-2 border-[#24334c] bg-[#f5c9a5] px-8 py-4 text-xs font-black uppercase shadow-[4px_4px_0px_#24334c] transition hover:-translate-y-0.5"
+                className="rounded-full border-2 border-[#39283D] bg-[#F3E2E5] px-8 py-4 text-xs font-black uppercase shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5"
               >
                 â†» Analyze Another Photo
               </button>
@@ -926,15 +970,14 @@ export default function ScanPage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="relative z-10 border-t-[3px] border-[#24334c] bg-[#dce4d6] px-5 py-8 text-center">
+      <footer className="relative z-10 border-t-[3px] border-[#39283D] bg-[#D9C9DF] px-5 py-8 text-center">
         <Link href="/" className="text-xl font-black">
-          color<span className="text-[#d99b58]">mate.</span>
+          color<span className="text-[#80617F]">mate.</span>
         </Link>
-        <p className="mt-2 text-[10px] font-bold tracking-widest text-[#596579]">
+        <p className="mt-2 text-[10px] font-bold tracking-widest text-[#887D89]">
           YOUR COLOR, YOUR STORY. âœ¦
         </p>
       </footer>
     </main>
   );
 }
-

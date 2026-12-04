@@ -1,8 +1,15 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
-  --background: #fafbf7;
-  --foreground: #253d32;
+  --background: #FFFAF7;
+  --foreground: #39283D;
+
+  --color-plum: #39283D;
+  --color-mauve: #80617F;
+  --color-lavender: #D9C9DF;
+  --color-blush: #F3E2E5;
+  --color-ivory: #FFFAF7;
+  --color-muted: #887D89;
 }
 
 * {
@@ -20,7 +27,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
 ::selection {
-  background: #dce8dc;
-  color: #253d32;
+  background: #D9C9DF;
+  color: #39283D;
 }

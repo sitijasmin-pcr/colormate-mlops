@@ -1,0 +1,25 @@
+{
+    "comparison": "ResNet18 Experiment 01 vs Experiment 02",
+    "validation_samples": 760,
+    "number_of_classes": 12,
+    "experiment01": {
+        "accuracy": 0.42105263157894735,
+        "macro_f1": 0.4052952764293755,
+        "weighted_f1": 0.41269138892848306,
+        "validation_loss": 1.6840806032481948,
+        "best_epoch": 3
+    },
+    "experiment02": {
+        "accuracy": 0.3815789473684211,
+        "macro_f1": 0.3739328138418428,
+        "weighted_f1": 0.3795034716616277,
+        "validation_loss": 1.9381889493841873,
+        "best_epoch": 20
+    },
+    "class_f1_changes": {
+        "increased": 3,
+        "decreased": 9,
+        "unchanged": 0
+    },
+    "recommended_baseline": "ResNet18 Experiment 01"
+}

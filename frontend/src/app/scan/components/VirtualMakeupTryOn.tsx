@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
@@ -47,25 +47,26 @@ function getShadeColor(shadeName: string): string {
 }
 
 const LIPS = [
-  61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291,
-  375, 321, 405, 314, 17, 84, 181, 91, 146,
+  61, 146, 91, 181, 84, 17, 314, 405, 321, 375,
+  291, 409, 270, 269, 267, 0, 37, 39, 40, 185,
 ];
 
-const LEFT_EYE = [33, 160, 158, 157, 173, 133, 107, 66, 105, 63, 70];
-const RIGHT_EYE = [362, 385, 387, 386, 398, 263, 336, 296, 334, 293, 300];
+const LEFT_EYE = [
+  263, 466, 388, 387, 386, 385, 384, 398, 362,
+];
+const RIGHT_EYE = [
+  33, 246, 161, 160, 159, 158, 157, 173, 133,
+];
 
 export default function VirtualMakeupTryOn({ beforeImage, personalColor, recommendations, onClose }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const landmarkerRef = useRef<FaceLandmarker | null>(null);
-  const shadeRef = useRef("#C65B75");
-  const categoryRef = useRef("Lipstick");
   const [category, setCategory] = useState("Lipstick");
-  const [shade, setShade] = useState<ShadeOption>({
-    name: "",
-    color: "#C65B75",
-  });
+  const [selectedMakeup, setSelectedMakeup] = useState<
+    Record<string, ShadeOption>
+  >({});
 
   const activeShades: ShadeOption[] =
     recommendations
@@ -75,49 +76,265 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
         color: getShadeColor(name),
       })) ?? [];
 
+  const shade =
+    selectedMakeup[category.toLowerCase()] ??
+    activeShades[0] ??
+    { name: "", color: "#C65B75" };
+
+  const makeupRef = useRef<Record<string, string>>({});
+
   useEffect(() => {
-    if (activeShades.length > 0) {
-      setShade(activeShades[0]);
+    const colors: Record<string, string> = {};
+
+    for (const item of recommendations) {
+      const selected = selectedMakeup[item.category.toLowerCase()];
+
+      if (selected) {
+        colors[item.category.toLowerCase()] = selected.color;
+      }
     }
-  }, [category, recommendations]);
+
+    makeupRef.current = colors;
+  }, [selectedMakeup, recommendations]);
   const [status, setStatus] = useState("Menyiapkan kamera dan AI...");
   const [ready, setReady] = useState(false);
   const [afterImage, setAfterImage] = useState<string | null>(null);
   const [showComparison, setShowComparison] = useState(false);
 
-  useEffect(() => {
-    shadeRef.current = shade.color;
-  }, [shade]);
 
-  useEffect(() => {
-    categoryRef.current = category;
-  }, [category]);
 
   useEffect(() => {
     let cancelled = false;
     let animationId = 0;
 
-    const drawPolygon = (
+    const traceSmoothPolygon = (
+      ctx: CanvasRenderingContext2D,
+      points: { x: number; y: number }[],
+      indices: number[],
+    ) => {
+      const coords = indices
+        .map((index) => points[index])
+        .filter((point): point is { x: number; y: number } => Boolean(point))
+        .map((point) => ({
+          x: point.x * ctx.canvas.width,
+          y: point.y * ctx.canvas.height,
+        }));
+
+      if (coords.length < 3) return false;
+
+      ctx.beginPath();
+
+      const first = coords[0];
+      const last = coords[coords.length - 1];
+
+      ctx.moveTo(
+        (first.x + last.x) / 2,
+        (first.y + last.y) / 2,
+      );
+
+      for (let i = 0; i < coords.length; i++) {
+        const current = coords[i];
+        const next = coords[(i + 1) % coords.length];
+
+        ctx.quadraticCurveTo(
+          current.x,
+          current.y,
+          (current.x + next.x) / 2,
+          (current.y + next.y) / 2,
+        );
+      }
+
+      ctx.closePath();
+      return true;
+    };
+
+    const drawLipstick = (
+      ctx: CanvasRenderingContext2D,
+      points: { x: number; y: number }[],
+      color: string,
+    ) => {
+      const innerLips = [
+        78, 95, 88, 178, 87, 14, 317, 402, 318, 324,
+        308, 415, 310, 311, 312, 13, 82, 81, 80, 191,
+      ];
+
+      ctx.save();
+
+      // Warnai kontur bibir bagian luar.
+      if (traceSmoothPolygon(ctx, points, LIPS)) {
+        ctx.globalAlpha = 0.58;
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      // Hapus warna dari area dalam mulut agar gigi tidak ikut terwarnai.
+      if (traceSmoothPolygon(ctx, points, innerLips)) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#000000";
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    const drawEyeshadow = (
       ctx: CanvasRenderingContext2D,
       points: { x: number; y: number }[],
       indices: number[],
       color: string,
-      alpha: number,
     ) => {
-      ctx.beginPath();
-      indices.forEach((index, i) => {
-        const point = points[index];
-        if (!point) return;
-        const x = point.x * ctx.canvas.width;
-        const y = point.y * ctx.canvas.height;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      const width = ctx.canvas.width;
+      const height = ctx.canvas.height;
+
+      const eyelidPoints = indices
+        .map((index) => points[index])
+        .filter(
+          (point): point is { x: number; y: number } =>
+            Boolean(point),
+        )
+        .map((point) => ({
+          x: point.x * width,
+          y: point.y * height,
+        }));
+
+      if (eyelidPoints.length < 5) return;
+
+      // Ukuran eyeshadow mengikuti lebar mata pelanggan.
+      const first = eyelidPoints[0];
+      const last = eyelidPoints[eyelidPoints.length - 1];
+
+      const eyeWidth = Math.hypot(
+        last.x - first.x,
+        last.y - first.y,
+      );
+
+      const bandWidth = Math.max(
+        height * 0.012,
+        Math.min(eyeWidth * 0.16, height * 0.035),
+      );
+
+      // Hitung arah normal setiap titik agar batas eyeshadow
+      // mengikuti lengkungan dan kemiringan kelopak mata.
+      const upperPoints = eyelidPoints.map((point, index) => {
+        const previous =
+          eyelidPoints[Math.max(0, index - 1)];
+        const next =
+          eyelidPoints[Math.min(eyelidPoints.length - 1, index + 1)];
+
+        const tangentX = next.x - previous.x;
+        const tangentY = next.y - previous.y;
+        const length = Math.hypot(tangentX, tangentY) || 1;
+
+        let normalX = tangentY / length;
+        let normalY = -tangentX / length;
+
+        // Pastikan area warna mengarah ke atas kelopak.
+        if (normalY > 0) {
+          normalX *= -1;
+          normalY *= -1;
+        }
+
+        return {
+          x: point.x + normalX * bandWidth,
+          y: point.y + normalY * bandWidth,
+        };
       });
+
+      ctx.save();
+      ctx.beginPath();
+
+      // Batas bawah mengikuti bentuk kelopak mata.
+      ctx.moveTo(eyelidPoints[0].x, eyelidPoints[0].y);
+
+      for (let i = 1; i < eyelidPoints.length; i++) {
+        const previous = eyelidPoints[i - 1];
+        const current = eyelidPoints[i];
+
+        ctx.quadraticCurveTo(
+          previous.x,
+          previous.y,
+          (previous.x + current.x) / 2,
+          (previous.y + current.y) / 2,
+        );
+      }
+
+      const lastPoint = eyelidPoints[eyelidPoints.length - 1];
+      ctx.lineTo(lastPoint.x, lastPoint.y);
+
+      // Batas atas juga mengikuti lengkungan mata.
+      for (let i = upperPoints.length - 1; i >= 0; i--) {
+        ctx.lineTo(upperPoints[i].x, upperPoints[i].y);
+      }
+
       ctx.closePath();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
+
+      const centerX =
+        eyelidPoints.reduce((sum, point) => sum + point.x, 0) /
+        eyelidPoints.length;
+
+      const centerY =
+        eyelidPoints.reduce((sum, point) => sum + point.y, 0);
+
+      const gradient = ctx.createLinearGradient(
+        centerX,
+        centerY - bandWidth,
+        centerX,
+        centerY,
+      );
+
+      gradient.addColorStop(0, `${color}22`);
+      gradient.addColorStop(0.55, `${color}55`);
+      gradient.addColorStop(1, `${color}88`);
+
+      ctx.filter = "blur(3px)";
+      ctx.globalAlpha = 0.72;
+      ctx.fillStyle = gradient;
       ctx.fill();
-      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    };
+
+    const drawBlush = (
+      ctx: CanvasRenderingContext2D,
+      points: { x: number; y: number }[],
+      color: string,
+    ) => {
+      const width = ctx.canvas.width;
+      const height = ctx.canvas.height;
+
+      ctx.save();
+      ctx.filter = "blur(14px)";
+      ctx.globalAlpha = 0.38;
+
+      for (const center of [50, 280]) {
+        const point = points[center];
+        if (!point) continue;
+
+        const x = point.x * width;
+        const y = point.y * height;
+
+        const gradient = ctx.createRadialGradient(
+          x, y, 1,
+          x, y, width * 0.075,
+        );
+
+        gradient.addColorStop(0, `${color}99`);
+        gradient.addColorStop(0.55, `${color}44`);
+        gradient.addColorStop(1, `${color}00`);
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.ellipse(
+          x, y,
+          width * 0.065,
+          height * 0.045,
+          0, 0, Math.PI * 2,
+        );
+        ctx.fill();
+      }
+
+      ctx.restore();
     };
 
     const start = async () => {
@@ -196,39 +413,19 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
               const points = result.faceLandmarks?.[0];
 
               if (points) {
-                const color = shadeRef.current;
-                const selected = categoryRef.current;
+                const colors = makeupRef.current;
 
-                if (selected === "Lipstick") {
-                  drawPolygon(ctx, points, LIPS, color, 0.48);
+                if (colors.lipstick) {
+                  drawLipstick(ctx, points, colors.lipstick);
                 }
 
-                if (selected === "Blush") {
-                  for (const center of [50, 280]) {
-                    const p = points[center];
-                    if (!p) continue;
-                    const gradient = ctx.createRadialGradient(
-                      p.x * width, p.y * height, 2,
-                      p.x * width, p.y * height, width * 0.075,
-                    );
-                    gradient.addColorStop(0, color);
-                    gradient.addColorStop(1, "transparent");
-                    ctx.globalAlpha = 0.42;
-                    ctx.fillStyle = gradient;
-                    ctx.beginPath();
-                    ctx.ellipse(
-                      p.x * width, p.y * height,
-                      width * 0.075, height * 0.055,
-                      0, 0, Math.PI * 2,
-                    );
-                    ctx.fill();
-                    ctx.globalAlpha = 1;
-                  }
+                if (colors.blush) {
+                  drawBlush(ctx, points, colors.blush);
                 }
 
-                if (selected === "Eyeshadow") {
-                  drawPolygon(ctx, points, LEFT_EYE, color, 0.24);
-                  drawPolygon(ctx, points, RIGHT_EYE, color, 0.24);
+                if (colors.eyeshadow) {
+                  drawEyeshadow(ctx, points, LEFT_EYE, colors.eyeshadow);
+                  drawEyeshadow(ctx, points, RIGHT_EYE, colors.eyeshadow);
                 }
               } else {
                 setStatus("Wajah belum terdeteksi. Posisikan wajah di tengah kamera.");
@@ -282,10 +479,10 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
   };
 
   return (
-    <section className="mt-10 rounded-[2rem] border-[3px] border-[#24334c] bg-white p-5 shadow-[6px_6px_0px_#24334c]">
+    <section className="mt-10 rounded-[2rem] border border-[#39283D] bg-white p-5 shadow-lg shadow-[#39283D]/10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-black tracking-widest text-[#d99b58]">
+          <p className="text-xs font-black tracking-widest text-[#80617F]">
             COLORMATE VIRTUAL BEAUTY STUDIO
           </p>
           <h3 className="mt-1 text-2xl font-black">Try your makeup live</h3>
@@ -293,13 +490,13 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full border-2 border-[#24334c] px-4 py-2 text-sm font-bold"
+          className="rounded-full border-2 border-[#39283D] px-4 py-2 text-sm font-bold"
         >
           Tutup
         </button>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border-2 border-[#24334c] bg-black">
+      <div className="mt-4 overflow-hidden rounded-2xl border-2 border-[#39283D] bg-black">
         <div className="relative aspect-video">
           <video
             ref={videoRef}
@@ -315,8 +512,8 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
         </div>
       </div>
 
-      <p className="mt-3 text-sm text-[#596579]">{status}</p>
-      <p className="mt-2 text-sm font-bold text-[#24334c]">
+      <p className="mt-3 text-sm text-[#887D89]">{status}</p>
+      <p className="mt-2 text-sm font-bold text-[#39283D]">
         Personal color: {personalColor.replace(/_/g, " ")}
       </p>
 
@@ -325,9 +522,29 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
           <button
             key={item}
             type="button"
-            onClick={() => setCategory(item)}
-            className={`rounded-full border-2 border-[#24334c] px-4 py-2 text-sm font-bold ${
-              category === item ? "bg-[#24334c] text-white" : "bg-white"
+            onClick={() => {
+              setCategory(item);
+              setSelectedMakeup((current) => {
+                if (current[item]) return current;
+
+                const firstShade = recommendations.find(
+                  (entry) =>
+                    entry.category.toLowerCase() === item.toLowerCase(),
+                )?.shades[0];
+
+                if (!firstShade) return current;
+
+                return {
+                  ...current,
+                  [item.toLowerCase()]: {
+                    name: firstShade,
+                    color: getShadeColor(firstShade),
+                  },
+                };
+              });
+            }}
+            className={`rounded-full border-2 border-[#39283D] px-4 py-2 text-sm font-bold ${
+              category === item ? "bg-[#39283D] text-white" : "bg-white"
             }`}
           >
             {item}
@@ -341,11 +558,11 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
           <button
             key={item.name}
             type="button"
-            onClick={() => setShade(item)}
+            onClick={() => setSelectedMakeup((current) => ({ ...current, [category.toLowerCase()]: item }))}
             title={item.name}
             className={`flex items-center gap-2 rounded-full border-2 px-3 py-2 text-xs font-bold ${
               shade.name === item.name
-                ? "border-[#24334c] bg-[#fff0df]"
+                ? "border-[#39283D] bg-[#F3E2E5]"
                 : "border-gray-200"
             }`}
           >
@@ -362,7 +579,7 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
         type="button"
         onClick={captureAfter}
         disabled={!ready}
-        className="mt-6 w-full rounded-full border-2 border-[#24334c] bg-[#477bd2] px-6 py-3 font-black text-white shadow-[3px_3px_0px_#24334c] disabled:opacity-50"
+        className="mt-6 w-full rounded-full border-2 border-[#39283D] bg-[#80617F] px-6 py-3 font-black text-white shadow-lg shadow-[#39283D]/10 disabled:opacity-50"
       >
         Ambil Foto After Makeup
       </button>
@@ -376,7 +593,7 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
               <img
                 src={beforeImage}
                 alt="Foto sebelum makeup"
-                className="w-full rounded-xl border-2 border-[#24334c]"
+                className="w-full rounded-xl border-2 border-[#39283D]"
               />
             </div>
             <div>
@@ -384,7 +601,7 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
               <img
                 src={afterImage}
                 alt="Foto setelah virtual makeup"
-                className="w-full rounded-xl border-2 border-[#24334c]"
+                className="w-full rounded-xl border-2 border-[#39283D]"
               />
             </div>
           </div>
@@ -398,6 +615,3 @@ export default function VirtualMakeupTryOn({ beforeImage, personalColor, recomme
     </section>
   );
 }
-
-
-

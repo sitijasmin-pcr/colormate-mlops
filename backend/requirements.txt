@@ -1,11 +1,13 @@
-fastapi==0.162.7
+﻿fastapi==0.162.7
 uvicorn==0.54.0
 pydantic==2.14.3
 pydantic-settings==2.16.3
 python-multipart==0.0.33
 Pillow==13.0.0
+numpy==2.5.4
+opencv-python-headless==4.11.0.86
 
-# Temporary CPU inference dependencies
+# CPU inference dependencies for Docker deployment
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.11.0+cpu
 torchvision==0.26.0+cpu
