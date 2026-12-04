@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import VirtualMakeupTryOn from "./components/VirtualMakeupTryOn";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import VirtualMakeupTryOn, {
+  getShadeColor,
+} from "./components/VirtualMakeupTryOn";
 
 type MakeupCategory = {
   category: string;
@@ -49,30 +51,81 @@ const API_URL =
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-const CATEGORY_INFO: Record<
+const SEASON_DETAILS: Record<
   string,
-  { title: string; emoji: string; description: string }
+  {
+    undertone: string;
+    description: string;
+    swatches: { name: string; hex: string }[];
+  }
 > = {
-  lipstick: {
-    title: "Lipstick",
-    emoji: "ðŸ’„",
-    description: "Warna bibir yang bisa kamu eksplorasi.",
+  spring: {
+    undertone: "Warm & Bright",
+    description:
+      "Karakter warna alami Anda memancarkan kesegaran dan kilau keemasan yang cerah. Nuansa hangat seperti peach, coral, dan apricot berpadu harmonis menyegarkan tampilan wajah Anda.",
+    swatches: [
+      { name: "Warm Peach", hex: "#F7A072" },
+      { name: "Apricot Glow", hex: "#F4C095" },
+      { name: "Bright Coral", hex: "#E88D67" },
+      { name: "Soft Gold", hex: "#F2D388" },
+      { name: "Salmon Pink", hex: "#F29F8D" },
+      { name: "Warm Ivory", hex: "#F5E1C8" },
+      { name: "Golden Honey", hex: "#DDA15E" },
+      { name: "Mint Fresh", hex: "#A3C9A8" },
+    ],
   },
-  foundation: {
-    title: "Foundation",
-    emoji: "ðŸ§´",
-    description: "Panduan memilih foundation yang sesuai.",
+  summer: {
+    undertone: "Cool & Soft",
+    description:
+      "Karakter warna alami Anda memiliki kelembutan sejuk yang anggun. Rona pastel yang tenang seperti dusty rose, mauve, dan lavender menyatu alami dengan rona kulit Anda.",
+    swatches: [
+      { name: "Rose Petal", hex: "#E08B9B" },
+      { name: "Soft Mauve", hex: "#C9A9B8" },
+      { name: "Powder Blue", hex: "#B4C5E4" },
+      { name: "Dusty Rose", hex: "#D8C1C4" },
+      { name: "Lavender Mist", hex: "#B8A9C9" },
+      { name: "Cool Berry", hex: "#A85D78" },
+      { name: "Soft Taupe", hex: "#9E8F93" },
+      { name: "Pearl Grey", hex: "#D6D8E0" },
+    ],
   },
-  blush: {
-    title: "Blush",
-    emoji: "ðŸŒ¸",
-    description: "Warna blush untuk melengkapi tampilan.",
+  autumn: {
+    undertone: "Warm & Muted",
+    description:
+      "Karakter warna alami Anda memancarkan kehangatan yang lembut, tenang, dan bersahaja. Nuansa rona bumi yang teredam (muted earthy tones) berpadu harmonis menonjolkan kilau alami yang elegan.",
+    swatches: [
+      { name: "Warm Terracotta", hex: "#C86D51" },
+      { name: "Dusty Peach", hex: "#E69A8D" },
+      { name: "Spiced Sand", hex: "#D8A47F" },
+      { name: "Muted Olive", hex: "#8A865D" },
+      { name: "Caramel Latte", hex: "#B5835A" },
+      { name: "Apricot Nude", hex: "#E2B29F" },
+      { name: "Burnt Rose", hex: "#A35C66" },
+      { name: "Almond Warm", hex: "#C9A788" },
+    ],
   },
-  eyeshadow: {
-    title: "Eyeshadow",
-    emoji: "ðŸŽ¨",
-    description: "Inspirasi warna untuk area mata.",
+  winter: {
+    undertone: "Cool & Deep",
+    description:
+      "Karakter warna alami Anda memiliki kontras yang tegas, jernih, dan berkelas. Rona dingin yang intens seperti berry, plum, dan crimson menonjolkan ketajaman fitur wajah Anda.",
+    swatches: [
+      { name: "Deep Berry", hex: "#904857" },
+      { name: "Rich Burgundy", hex: "#622433" },
+      { name: "Royal Plum", hex: "#5C3A58" },
+      { name: "True Crimson", hex: "#A8283B" },
+      { name: "Cool Fuchsia", hex: "#B83B73" },
+      { name: "Espresso", hex: "#3B2C31" },
+      { name: "Midnight Navy", hex: "#2E3A59" },
+      { name: "Icy Silver", hex: "#DCE0E8" },
+    ],
   },
+};
+
+const CATEGORY_ICONS: Record<string, string> = {
+  lipstick: "brush",
+  blush: "spa",
+  eyeshadow: "visibility",
+  foundation: "face_retouching_natural",
 };
 
 function formatColorName(value: string) {
@@ -82,28 +135,22 @@ function formatColorName(value: string) {
 }
 
 function getCameraError(error: unknown): string {
-  const name =
-    error instanceof DOMException ? error.name : "";
+  const name = error instanceof DOMException ? error.name : "";
 
   switch (name) {
     case "NotAllowedError":
     case "PermissionDeniedError":
       return "Izin kamera ditolak. Klik ikon pengaturan situs di sebelah alamat browser, lalu izinkan akses kamera.";
-
     case "NotFoundError":
     case "DevicesNotFoundError":
       return "Webcam tidak ditemukan. Pastikan kamera terhubung dan terdeteksi oleh komputer.";
-
     case "NotReadableError":
     case "TrackStartError":
       return "Kamera sedang digunakan aplikasi lain. Tutup aplikasi seperti Camera, Zoom, atau Google Meet, lalu coba lagi.";
-
     case "OverconstrainedError":
       return "Pengaturan kamera tidak didukung perangkat. Coba gunakan kamera dengan pengaturan standar.";
-
     case "SecurityError":
       return "Akses kamera membutuhkan koneksi aman. Buka ColorMate melalui localhost atau HTTPS.";
-
     default:
       return error instanceof Error
         ? `Kamera gagal dibuka: ${error.message}`
@@ -114,6 +161,7 @@ function getCameraError(error: unknown): string {
 export default function ScanPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
 
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
@@ -125,7 +173,6 @@ export default function ScanPage() {
   const [result, setResult] = useState<AnalysisResponse | null>(null);
   const [showVirtualMakeup, setShowVirtualMakeup] = useState(false);
 
-  // Attach stream after the video element has been rendered.
   useEffect(() => {
     if (!cameraActive) return;
 
@@ -140,28 +187,25 @@ export default function ScanPage() {
     let cancelled = false;
 
     const markCameraReady = () => {
-      if (
-        !cancelled &&
-        video.videoWidth > 0 &&
-        video.videoHeight > 0
-      ) {
+      if (!cancelled && video.videoWidth > 0 && video.videoHeight > 0) {
         setCameraReady(true);
         setError("");
       }
     };
 
     video.srcObject = stream;
-
     video.addEventListener("loadedmetadata", markCameraReady);
     video.addEventListener("canplay", markCameraReady);
 
-    video.play().then(markCameraReady).catch((err: unknown) => {
-      if (cancelled) return;
-
-      console.error("Video playback error:", err);
-      setError(getCameraError(err));
-      setCameraReady(false);
-    });
+    video
+      .play()
+      .then(markCameraReady)
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        console.error("Video playback error:", err);
+        setError(getCameraError(err));
+        setCameraReady(false);
+      });
 
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
       markCameraReady();
@@ -182,7 +226,6 @@ export default function ScanPage() {
   const stopCamera = () => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
-
     setCameraReady(false);
     setCameraActive(false);
   };
@@ -209,8 +252,6 @@ export default function ScanPage() {
 
     try {
       setLoading(true);
-
-      // Stop any previous camera session first.
       stopCamera();
 
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -252,13 +293,11 @@ export default function ScanPage() {
     canvas.height = video.videoHeight;
 
     const context = canvas.getContext("2d");
-
     if (!context) {
       setError("Foto tidak dapat diproses. Silakan coba kembali.");
       return;
     }
 
-    // Mirror the captured image to match the camera preview.
     context.translate(canvas.width, 0);
     context.scale(-1, 1);
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -267,21 +306,14 @@ export default function ScanPage() {
     setResult(null);
     setError("");
     setProcessingConsent(false);
-
     stopCamera();
   };
 
   const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
     if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
-
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if (!allowedTypes.includes(file.type)) {
       setError("Gunakan format foto JPG, PNG, atau WebP.");
       event.target.value = "";
@@ -295,7 +327,6 @@ export default function ScanPage() {
     }
 
     const reader = new FileReader();
-
     reader.onload = () => {
       if (typeof reader.result === "string") {
         setPhoto(reader.result);
@@ -305,7 +336,6 @@ export default function ScanPage() {
         stopCamera();
       }
     };
-
     reader.onerror = () => {
       setError("Foto gagal dibaca. Silakan coba kembali.");
     };
@@ -334,27 +364,21 @@ export default function ScanPage() {
       const imageBlob = await imageResponse.blob();
 
       const formData = new FormData();
-
       formData.append("file", imageBlob, "colormate-scan.jpg");
       formData.append("processing_consent", "true");
       formData.append("storage_consent", "false");
       formData.append("consent_version", "1.0");
 
-      const response = await fetch(
-        `${API_URL}/api/v1/analyze/upload`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      const response = await fetch(`${API_URL}/api/v1/analyze/upload`, {
+        method: "POST",
+        body: formData,
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
         const detail = Array.isArray(data.detail)
-          ? data.detail
-              .map((item: { msg?: string }) => item.msg)
-              .join(", ")
+          ? data.detail.map((item: { msg?: string }) => item.msg).join(", ")
           : data.detail;
 
         throw new Error(
@@ -362,19 +386,17 @@ export default function ScanPage() {
         );
       }
 
-      if (
-        !data.analysis ||
-        !data.makeup_recommendations?.categories
-      ) {
+      if (!data.analysis || !data.makeup_recommendations?.categories) {
         throw new Error(
           "Respons API belum memiliki data rekomendasi makeup."
         );
       }
 
       setResult(data as AnalysisResponse);
+      setShowVirtualMakeup(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       console.error("Analysis error:", err);
-
       setError(
         err instanceof Error
           ? err.message
@@ -391,6 +413,8 @@ export default function ScanPage() {
     setError("");
     setProcessingConsent(false);
     setCameraReady(false);
+    setShowVirtualMakeup(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -399,585 +423,800 @@ export default function ScanPage() {
     };
   }, []);
 
-  const confidence = result
-    ? result.analysis.confidence_score * 100
-    : 0;
-
+  const confidence = result ? result.analysis.confidence_score * 100 : 0;
   const currentStep = result ? 3 : photo ? 2 : 1;
 
+  const seasonKey = result?.analysis.season?.toLowerCase() || "autumn";
+  const matchedSeason =
+    SEASON_DETAILS[
+      Object.keys(SEASON_DETAILS).find((k) => seasonKey.includes(k)) || "autumn"
+    ];
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#FFFAF7] text-[#39283D]">
-      {/* Decorative background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -right-24 top-40 h-72 w-72 rounded-full bg-[#F3E2E5]/40 blur-3xl" />
-        <div className="absolute -left-24 bottom-20 h-80 w-80 rounded-full bg-[#D9C9DF]/70 blur-3xl" />
+    <div className="ambient-bg text-on-background min-h-screen relative overflow-x-hidden flex flex-col">
+      {/* Ambient Atelier Background Glows */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary-fixed/50 blur-3xl" />
+        <div className="absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-surface-container/70 blur-3xl" />
+        <div className="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-secondary-fixed/30 blur-3xl" />
       </div>
 
-      {/* NAVIGATION */}
-      <nav className="relative z-10 border-b-2 border-[#39283D] bg-[#FFFAF7]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8">
-          <Link href="/" className="text-2xl font-black tracking-tight">
-            color<span className="text-[#80617F]">mate.</span>
+      {/* Top Header */}
+      <header className="sticky top-0 z-50 w-full bg-surface/85 backdrop-blur-md shadow-sm">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-surface-container-lowest/80 border border-primary-container/40 text-on-surface text-sm font-semibold hover:text-primary hover:border-primary/60 transition-all"
+          >
+            <span className="material-symbols-outlined text-[20px]">
+              arrow_back
+            </span>
+            <span>Kembali ke Beranda</span>
           </Link>
 
           <Link
             href="/"
-            className="rounded-full border-2 border-[#39283D] bg-white px-5 py-2.5 text-xs font-extrabold uppercase tracking-wide shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 hover:shadow-lg shadow-[#39283D]/10"
+            className="font-serif text-xl sm:text-2xl text-on-surface tracking-tight font-bold"
           >
-            â† Back Home
-          </Link>
-        </div>
-      </nav>
-
-      <section className="relative z-10 mx-auto max-w-7xl px-5 pb-20 pt-10 md:px-8 md:pt-16">
-        {/* PAGE INTRO */}
-        <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-block -rotate-2 border-2 border-[#39283D] bg-[#D9C9DF] px-4 py-2 text-[10px] font-black tracking-[0.2em] shadow-lg shadow-[#39283D]/10">
-            âœ¦ YOUR PERSONAL BEAUTY JOURNAL âœ¦
-          </span>
-
-          <h1 className="mt-8 text-4xl font-black uppercase leading-[1.08] tracking-tight sm:text-5xl md:text-7xl">
-            Discover your
-            <span className="mt-2 block font-serif font-normal italic normal-case text-[#80617F]">
-              perfect colors.
+            colormate.{" "}
+            <span className="font-sans text-[11px] text-primary tracking-widest align-middle ml-1 hidden sm:inline">
+              BEAUTY STUDIO
             </span>
-          </h1>
+          </Link>
 
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#887D89] md:text-base">
-            Let&apos;s find your personal color! Ambil foto wajahmu dan
-            dapatkan inspirasi warna makeup yang bisa kamu eksplorasi.
-          </p>
+          <div className="hidden sm:flex items-center gap-2 text-on-surface-variant text-xs font-medium">
+            <span className="material-symbols-outlined text-primary text-[18px]">
+              verified_user
+            </span>
+            <span>Private Studio Mode</span>
+          </div>
         </div>
+      </header>
 
-        {/* ANALYSIS PROGRESS */}
-        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-3 gap-3">
-          {[
-            { number: 1, title: "Your Photo", description: "Ambil atau upload foto" },
-            { number: 2, title: "AI Analysis", description: "Persetujuan dan proses AI" },
-            { number: 3, title: "Your Results", description: "Personal color dan makeup" },
-          ].map((step) => {
-            const completed = currentStep > step.number;
-            const active = currentStep === step.number;
-
-            return (
-              <div
-                key={step.number}
-                aria-current={active ? "step" : undefined}
-                className={`rounded-2xl border p-4 text-center transition ${
-                  active
-                    ? "border-[#80617F] bg-[#F3E2E5] shadow-md shadow-[#39283D]/10"
-                    : completed
-                      ? "border-[#D9C9DF] bg-white"
-                      : "border-[#E8E0E8] bg-white/70"
+      {/* Main Workspace */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-6 md:px-8 py-8 md:py-10 space-y-10">
+        {/* 3-Step Progress Indicator */}
+        <nav aria-label="Progress" className="flex justify-center">
+          <div className="glass-card rounded-full px-5 py-3 inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-5">
+            {/* Step 1 */}
+            <div
+              className={`flex items-center gap-2.5 ${
+                currentStep === 1
+                  ? "bg-surface-container px-3.5 py-1.5 rounded-full border border-primary-container/60"
+                  : ""
+              }`}
+            >
+              <span
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
+                  currentStep > 1
+                    ? "bg-primary-fixed text-on-primary-fixed-variant"
+                    : currentStep === 1
+                      ? "bg-primary text-on-primary"
+                      : "bg-surface-container-highest text-on-surface-variant"
                 }`}
               >
-                <div
-                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
-                    active || completed
-                      ? "bg-[#80617F] text-white"
-                      : "bg-[#F3E2E5] text-[#887D89]"
-                  }`}
-                >
-                  {completed ? "✓" : step.number}
-                </div>
-                <h3 className="mt-3 text-xs font-bold text-[#39283D] sm:text-sm">
-                  {step.title}
-                </h3>
-                <p className="mt-1 hidden text-xs text-[#887D89] sm:block">
-                  {step.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* MAIN CONTENT */}
-        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          {/* CAMERA PANEL */}
-          <section className="relative rounded-[2rem] border border-[#39283D] bg-white p-4 shadow-lg shadow-[#39283D]/10 md:p-6">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <span className="text-[10px] font-black tracking-[0.2em] text-[#80617F]">
-                  STEP 01
-                </span>
-                <h2 className="mt-1 text-xl font-black uppercase">
-                  Your portrait
-                </h2>
-              </div>
-
-              <span className="rotate-2 rounded-full border-2 border-[#39283D] bg-[#F3E2E5] px-3 py-2 text-[10px] font-black uppercase">
-                Photo studio âœ¦
+                {currentStep > 1 ? (
+                  <span className="material-symbols-outlined text-[16px]">
+                    check
+                  </span>
+                ) : (
+                  "1"
+                )}
+              </span>
+              <span
+                className={`text-xs sm:text-sm font-semibold ${
+                  currentStep === 1 ? "text-primary" : "text-on-surface-variant"
+                }`}
+              >
+                (1) Your Photo
               </span>
             </div>
 
-            <div className="relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-[1.5rem] border-2 border-[#39283D] bg-[#D9C9DF] sm:min-h-[450px]">
-              {photo ? (
-                <img
-                  src={photo}
-                  alt="Preview foto wajah"
-                  className="max-h-[560px] w-full object-contain"
-                />
-              ) : cameraActive ? (
-                <>
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="absolute inset-0 h-full min-h-[330px] w-full scale-x-[-1] object-cover sm:min-h-[450px]"
-                  />
+            <div className="hidden sm:block w-8 h-px bg-outline-variant/60" />
 
-                  {!cameraReady && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#39283D]/80 p-6 text-center text-white">
-                      <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
-                      <p className="font-bold">Preparing your camera...</p>
-                      <p className="mt-2 text-xs text-white/75">
-                        Tunggu sebentar sampai preview kamera muncul.
+            {/* Step 2 */}
+            <div
+              className={`flex items-center gap-2.5 ${
+                currentStep === 2
+                  ? "bg-surface-container px-3.5 py-1.5 rounded-full border border-primary-container/60"
+                  : currentStep < 2
+                    ? "opacity-60"
+                    : ""
+              }`}
+            >
+              <span
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
+                  currentStep > 2
+                    ? "bg-primary-fixed text-on-primary-fixed-variant"
+                    : currentStep === 2
+                      ? "bg-primary text-on-primary"
+                      : "bg-surface-container-highest text-on-surface-variant"
+                }`}
+              >
+                {currentStep > 2 ? (
+                  <span className="material-symbols-outlined text-[16px]">
+                    check
+                  </span>
+                ) : (
+                  "2"
+                )}
+              </span>
+              <span
+                className={`text-xs sm:text-sm font-semibold ${
+                  currentStep === 2 ? "text-primary" : "text-on-surface-variant"
+                }`}
+              >
+                (2) AI Analysis &amp; Consent
+              </span>
+            </div>
+
+            <div className="hidden sm:block w-8 h-px bg-outline-variant/60" />
+
+            {/* Step 3 */}
+            <div
+              className={`flex items-center gap-2.5 ${
+                currentStep === 3
+                  ? "bg-surface-container px-3.5 py-1.5 rounded-full border border-primary-container/60"
+                  : "opacity-60"
+              }`}
+            >
+              <span
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
+                  currentStep === 3
+                    ? "bg-primary text-on-primary shadow-sm ring-2 ring-secondary-container"
+                    : "bg-surface-container-highest text-on-surface-variant"
+                }`}
+              >
+                3
+              </span>
+              <span
+                className={`text-xs sm:text-sm font-semibold ${
+                  currentStep === 3 ? "text-primary" : "text-on-surface-variant"
+                }`}
+              >
+                (3) Your Results
+              </span>
+            </div>
+          </div>
+        </nav>
+
+        {/* TAHAP 1 & 2: STUDIO KAMERA & PERSETUJUAN (Tampil jika belum ada hasil analisis) */}
+        {!result && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left Column: Studio Kamera */}
+            <section className="lg:col-span-7 flex flex-col gap-6">
+              <div className="glass-card rounded-2xl p-5 md:p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <span className="text-[11px] font-semibold text-primary uppercase tracking-widest">
+                      Studio Kamera
+                    </span>
+                    <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-on-surface mt-0.5">
+                      Pemindaian Wajah Digital
+                    </h1>
+                  </div>
+                  <span className="text-xs font-medium text-on-surface-variant bg-surface-container-low px-3 py-1 rounded-full border border-outline-variant/40">
+                    4:3 HD Sensor
+                  </span>
+                </div>
+
+                {/* 4:3 Camera Viewfinder Frame */}
+                <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-surface-container-highest shadow-inner flex items-center justify-center">
+                  {photo ? (
+                    <img
+                      src={photo}
+                      alt="Preview foto wajah"
+                      className="w-full h-full object-contain bg-surface-container-low"
+                    />
+                  ) : cameraActive ? (
+                    <>
+                      <video
+                        ref={videoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="absolute inset-0 w-full h-full scale-x-[-1] object-cover"
+                      />
+
+                      {!cameraReady && (
+                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-on-surface/75 p-6 text-center text-white">
+                          <div className="mb-3 h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+                          <p className="font-semibold">
+                            Menyiapkan kamera Anda...
+                          </p>
+                          <p className="mt-1 text-xs text-white/75">
+                            Tunggu sebentar sampai preview wajah muncul.
+                          </p>
+                        </div>
+                      )}
+
+                      {cameraReady && (
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                          <div className="oval-guide w-[48%] h-[74%] rounded-[50%] border-2 border-dashed border-surface-container-lowest/90 shadow-[0_0_0_9999px_rgba(37,24,28,0.16)] flex items-end justify-center pb-4">
+                            <span className="px-3 py-1 rounded-full bg-on-background/60 backdrop-blur-sm text-surface-container-lowest text-xs font-medium">
+                              Posisikan wajah di dalam oval
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="px-6 py-12 text-center max-w-sm">
+                      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-surface-container text-primary shadow-sm border border-primary-container/40">
+                        <span className="material-symbols-outlined text-4xl">
+                          photo_camera
+                        </span>
+                      </div>
+                      <h2 className="font-serif text-xl font-semibold text-on-surface mt-5">
+                        Siap untuk Analisis Warna?
+                      </h2>
+                      <p className="mt-2 text-sm text-on-surface-variant leading-relaxed">
+                        Klik tombol <strong>Buka Kamera</strong> di bawah untuk
+                        memindai wajah secara langsung, atau unggah foto wajah
+                        terbaik Anda.
                       </p>
                     </div>
                   )}
 
-                  {cameraReady && (
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                      <div className="h-[75%] w-[65%] rounded-[48%] border-2 border-dashed border-white/90" />
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="px-6 py-12 text-center">
-                  <div className="mx-auto flex h-28 w-28 rotate-3 items-center justify-center rounded-full border border-[#39283D] bg-[#F3E2E5] text-5xl shadow-lg shadow-[#39283D]/10">
-                    ðŸ“¸
+                  {/* LIVE SENSOR Badge */}
+                  <div className="absolute top-4 left-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md border border-surface-container-lowest shadow-sm">
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full ${
+                        cameraActive && cameraReady
+                          ? "bg-emerald-500 animate-pulse"
+                          : photo
+                            ? "bg-primary"
+                            : "bg-outline"
+                      }`}
+                    />
+                    <span className="text-[11px] font-semibold text-on-surface tracking-wider uppercase">
+                      {cameraActive
+                        ? "LIVE SENSOR"
+                        : photo
+                          ? "FOTO SIAP"
+                          : "STANDBY"}
+                    </span>
                   </div>
-
-                  <h3 className="mt-8 text-xl font-black uppercase">
-                    Ready for your close-up?
-                  </h3>
-
-                  <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-[#887D89]">
-                    Aktifkan webcam atau upload foto wajahmu untuk memulai
-                    personal color analysis.
-                  </p>
                 </div>
-              )}
-            </div>
 
-            {/* CAMERA ERRORS */}
-            {error && (
-              <div
-                role="alert"
-                className="mt-4 rounded-2xl border-2 border-[#a94336] bg-[#fff0ec] p-4 text-sm leading-6 text-[#963e32]"
-              >
-                <strong className="block">Oops! Something went wrong.</strong>
-                <span>{error}</span>
+                {/* Error Alert */}
+                {error && (
+                  <div
+                    role="alert"
+                    className="mt-4 rounded-xl border border-error/40 bg-error-container/70 p-4 text-sm text-on-error-container flex items-start gap-2.5"
+                  >
+                    <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5">
+                      error
+                    </span>
+                    <div>
+                      <strong className="block font-semibold">
+                        Terjadi Kendala
+                      </strong>
+                      <span>{error}</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Camera Control Buttons */}
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {!photo && !cameraActive && (
+                    <button
+                      type="button"
+                      onClick={startCamera}
+                      disabled={loading || analyzing}
+                      className="min-h-[48px] px-5 py-3 rounded-full bg-primary text-on-primary text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-on-primary-fixed-variant transition-all disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">
+                        videocam
+                      </span>
+                      <span>
+                        {loading ? "Membuka Kamera..." : "Buka Kamera"}
+                      </span>
+                    </button>
+                  )}
+
+                  {!photo && cameraActive && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={capturePhoto}
+                        disabled={!cameraReady || loading}
+                        className="min-h-[48px] px-5 py-3 rounded-full bg-primary text-on-primary text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-on-primary-fixed-variant transition-all disabled:opacity-50"
+                      >
+                        <span className="material-symbols-outlined text-[20px]">
+                          photo_camera
+                        </span>
+                        <span>
+                          {cameraReady
+                            ? "Ambil Foto (Capture)"
+                            : "Menyiapkan..."}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={stopCamera}
+                        className="min-h-[48px] px-5 py-3 rounded-full bg-surface-container-low border border-outline-variant text-on-surface text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-surface-container transition-all"
+                      >
+                        <span className="material-symbols-outlined text-[20px]">
+                          videocam_off
+                        </span>
+                        <span>Matikan Kamera</span>
+                      </button>
+                    </>
+                  )}
+
+                  {photo && (
+                    <button
+                      type="button"
+                      onClick={resetPhoto}
+                      disabled={analyzing}
+                      className="min-h-[48px] px-5 py-3 rounded-full bg-surface-container-low border border-outline-variant text-on-surface text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-surface-container transition-all disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">
+                        refresh
+                      </span>
+                      <span>Foto Ulang (Retake)</span>
+                    </button>
+                  )}
+
+                  <label
+                    className={`min-h-[48px] px-5 py-3 rounded-full bg-surface-container-lowest border border-primary-container/60 text-on-surface text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-surface-container-low transition-all ${
+                      analyzing || loading
+                        ? "pointer-events-none opacity-50"
+                        : ""
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-primary text-[20px]">
+                      upload_file
+                    </span>
+                    <span className="truncate">
+                      Upload Foto (JPG/PNG/WebP maks 5MB)
+                    </span>
+                    <input
+                      ref={uploadInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={analyzing || loading}
+                      className="hidden"
+                      onChange={handleUpload}
+                    />
+                  </label>
+                </div>
               </div>
-            )}
+            </section>
 
-            {/* CAMERA CONTROLS */}
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              {photo ? (
-                <button
-                  type="button"
-                  onClick={resetPhoto}
-                  disabled={analyzing}
-                  className="rounded-full border-2 border-[#39283D] bg-white px-6 py-3 text-xs font-black uppercase shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:opacity-50"
+            {/* Right Column: Panel Persetujuan & Tips */}
+            <aside className="lg:col-span-5 flex flex-col gap-6">
+              {/* Card 1: Before You Scan */}
+              <div className="glass-card rounded-2xl p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-full bg-secondary-container/70 text-on-secondary-container flex items-center justify-center">
+                    <span className="material-symbols-outlined text-[22px]">
+                      light_mode
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold text-secondary uppercase tracking-wider">
+                      Panduan Singkat
+                    </span>
+                    <h2 className="font-serif text-xl font-semibold text-on-surface">
+                      Before You Scan
+                    </h2>
+                  </div>
+                </div>
+
+                <ul className="space-y-4">
+                  <li className="flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="material-symbols-outlined text-[15px]">
+                        wb_sunny
+                      </span>
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-on-surface">
+                        Pencahayaan Cukup
+                      </p>
+                      <p className="text-xs text-on-surface-variant leading-relaxed mt-0.5">
+                        Pastikan wajah menghadap cahaya alami atau lampu studio
+                        yang merata tanpa bayangan keras.
+                      </p>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="material-symbols-outlined text-[15px]">
+                        face_retouching_off
+                      </span>
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-on-surface">
+                        Posisi Wajah di Dalam Oval, Tanpa Filter
+                      </p>
+                      <p className="text-xs text-on-surface-variant leading-relaxed mt-0.5">
+                        Lepaskan kacamata, hindari filter kecantikan, dan
+                        posisikan wajah tepat di tengah panduan oval.
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Card 2: Step 02: Persetujuan Analisis AI */}
+              <div className="glass-card rounded-2xl p-6">
+                <div className="mb-4">
+                  <span className="text-[11px] font-semibold text-primary uppercase tracking-wider">
+                    Privasi &amp; Ketentuan
+                  </span>
+                  <h2 className="font-serif text-xl font-semibold text-on-surface mt-0.5">
+                    Step 02: Persetujuan Analisis AI
+                  </h2>
+                </div>
+
+                <label
+                  htmlFor="ai-consent-checkbox"
+                  className="flex items-start gap-3.5 p-4 rounded-xl bg-surface-container-low/80 border border-primary-container/40 cursor-pointer hover:bg-surface-container/60 transition-colors"
                 >
-                  â†» Retake Photo
-                </button>
-              ) : cameraActive ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={capturePhoto}
-                    disabled={!cameraReady || loading}
-                    className="rounded-full border-2 border-[#39283D] bg-[#80617F] px-7 py-3 text-xs font-black uppercase text-white shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {cameraReady ? "âœ¦ Capture Photo" : "Camera Loading..."}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={stopCamera}
-                    className="rounded-full border-2 border-[#39283D] bg-white px-6 py-3 text-xs font-black uppercase shadow-lg shadow-[#39283D]/10"
-                  >
-                    Stop Camera
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={startCamera}
-                  disabled={loading || analyzing}
-                  className="rounded-full border-2 border-[#39283D] bg-[#80617F] px-7 py-3 text-xs font-black uppercase text-white shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:opacity-50"
-                >
-                  {loading ? "Opening Camera..." : "â—Ž Open Camera"}
-                </button>
-              )}
-
-              <label
-                className={`cursor-pointer rounded-full border-2 border-[#39283D] bg-[#F3E2E5] px-6 py-3 text-xs font-black uppercase shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 ${
-                  analyzing || loading
-                    ? "pointer-events-none opacity-50"
-                    : ""
-                }`}
-              >
-                â†‘ Upload Photo
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  capture="user"
-                  disabled={analyzing || loading}
-                  className="hidden"
-                  onChange={handleUpload}
-                />
-              </label>
-            </div>
-
-            <p className="mt-4 text-center text-[10px] leading-5 text-[#887D89]">
-              Supported formats: JPG, PNG, WebP Â· Maximum size: 5 MB
-            </p>
-          </section>
-
-          {/* SIDE INFORMATION */}
-          <aside className="space-y-6">
-            {/* TIPS */}
-            <div className="rotate-[0.5deg] rounded-[1.8rem] border border-[#39283D] bg-[#F3E2E5] p-6 shadow-lg shadow-[#39283D]/10">
-              <span className="text-[10px] font-black tracking-[0.2em]">
-                âœ‚ LITTLE BEAUTY NOTES
-              </span>
-
-              <h2 className="mt-3 text-2xl font-black uppercase">
-                Before you scan!
-              </h2>
-
-              <ul className="mt-5 space-y-4 text-sm font-medium leading-6">
-                <li className="flex gap-3">
-                  <span>â˜€ï¸</span>
-                  <span>Gunakan pencahayaan alami yang cukup.</span>
-                </li>
-                <li className="flex gap-3">
-                  <span>ðŸ“·</span>
-                  <span>Hadapkan wajah langsung ke kamera.</span>
-                </li>
-                <li className="flex gap-3">
-                  <span>ðŸ’„</span>
-                  <span>Hindari makeup yang terlalu tebal.</span>
-                </li>
-                <li className="flex gap-3">
-                  <span>ðŸŽ¨</span>
-                  <span>Hindari filter dan efek kamera.</span>
-                </li>
-                <li className="flex gap-3">
-                  <span>ðŸªž</span>
-                  <span>Pastikan wajah terlihat jelas.</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* PRIVACY */}
-            <div className="-rotate-[0.5deg] rounded-[1.8rem] border border-[#39283D] bg-[#D9C9DF] p-6 shadow-lg shadow-[#39283D]/10">
-              <span className="text-3xl">ðŸ”’</span>
-
-              <h2 className="mt-3 text-xl font-black uppercase">
-                Your privacy matters
-              </h2>
-
-              <p className="mt-3 text-xs leading-6 text-[#887D89]">
-                Foto diproses oleh server ColorMate setelah kamu memberikan
-                persetujuan. Fitur ini mengirimkan foto dengan
-                storage_consent false, sehingga tidak meminta penyimpanan
-                permanen.
-              </p>
-            </div>
-
-            {/* CONSENT AND ANALYSIS */}
-            {photo && !result && (
-              <div className="rounded-[1.8rem] border border-[#39283D] bg-white p-6 shadow-lg shadow-[#39283D]/10">
-                <span className="text-[10px] font-black tracking-[0.2em] text-[#80617F]">
-                  STEP 02
-                </span>
-
-                <h2 className="mt-2 text-xl font-black uppercase">
-                  Ready to discover?
-                </h2>
-
-                <p className="mt-3 text-xs leading-6 text-[#887D89]">
-                  Foto sudah siap! Berikan persetujuan agar sistem AI
-                  ColorMate dapat memproses foto untuk analisis personal
-                  color.
-                </p>
-
-                <label className="mt-5 flex cursor-pointer items-start gap-3 text-xs leading-6 text-[#887D89]">
                   <input
+                    id="ai-consent-checkbox"
                     type="checkbox"
                     checked={processingConsent}
-                    onChange={(event) =>
-                      setProcessingConsent(event.target.checked)
-                    }
-                    disabled={analyzing}
-                    className="mt-1 h-4 w-4 accent-[#80617F]"
+                    onChange={(e) => setProcessingConsent(e.target.checked)}
+                    disabled={analyzing || !photo}
+                    className="mt-1 w-5 h-5 rounded border-2 border-primary text-primary accent-[#904857] cursor-pointer shrink-0"
                   />
-
-                  <span>
-                    Saya menyetujui foto ini diproses oleh sistem AI
-                    ColorMate untuk analisis personal color. Saya memahami
-                    bahwa hasilnya bersifat eksperimental.
+                  <span className="text-xs sm:text-sm text-on-surface leading-relaxed">
+                    Saya menyetujui foto ini diproses oleh sistem AI ColorMate
+                    untuk analisis personal color dan memahami hasilnya bersifat
+                    eksperimental.
                   </span>
                 </label>
 
-                <button
-                  type="button"
-                  onClick={analyzePhoto}
-                  disabled={!processingConsent || analyzing}
-                  className="mt-6 w-full rounded-full border-2 border-[#39283D] bg-[#80617F] px-5 py-4 text-xs font-black uppercase text-white shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {analyzing
-                    ? "âœ¦ Analyzing your colors..."
-                    : "Discover My Colors â†’"}
-                </button>
+                {!photo && (
+                  <p className="mt-2.5 text-xs text-on-surface-variant">
+                    * Ambil atau upload foto wajah terlebih dahulu untuk
+                    mengaktifkan persetujuan.
+                  </p>
+                )}
+
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    onClick={analyzePhoto}
+                    disabled={!photo || !processingConsent || analyzing}
+                    className="w-full min-h-[56px] px-6 py-4 rounded-full bg-primary text-on-primary text-sm font-semibold tracking-wide inline-flex items-center justify-center gap-2 shadow-md hover:bg-on-primary-fixed-variant transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span>
+                      {analyzing
+                        ? "Menganalisis warna kulit..."
+                        : "Mulai Analisis Warna →"}
+                    </span>
+                  </button>
+                </div>
 
                 {analyzing && (
-                  <p className="mt-4 text-center text-xs text-[#887D89]">
-                    Please wait. Your beauty analysis is in progress.
-                  </p>
+                  <div className="mt-4 flex items-center justify-center gap-3 py-3 px-4 rounded-full bg-surface-container text-primary text-xs font-semibold">
+                    <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                    <span>Sedang memproses karakteristik warna wajah Anda...</span>
+                  </div>
                 )}
               </div>
-            )}
-          </aside>
-        </div>
+            </aside>
+          </div>
+        )}
 
-        {/* ANALYSIS RESULT */}
-        {result && (
-          <section className="mt-14">
-            <div className="mx-auto max-w-4xl text-center">
-              <span className="inline-block rotate-2 border-2 border-[#39283D] bg-[#D9C9DF] px-4 py-2 text-[10px] font-black tracking-[0.2em] shadow-lg shadow-[#39283D]/10">
-                âœ¦ YOUR RESULTS ARE HERE âœ¦
-              </span>
-
-              <h2 className="mt-7 text-4xl font-black uppercase md:text-6xl">
-                Your color story
-              </h2>
-
-              <p className="mt-3 text-sm text-[#887D89]">
-                Here&apos;s what your ColorMate analysis discovered.
-              </p>
-            </div>
-
-            {/* PREDICTION CARD */}
-            <div className="mx-auto mt-10 max-w-4xl rounded-[2rem] border border-[#39283D] bg-white p-6 shadow-lg shadow-[#39283D]/10 md:p-10">
-              <div className="grid gap-8 md:grid-cols-[1fr_0.8fr] md:items-center">
-                <div>
-                  <span className="text-[10px] font-black tracking-[0.2em] text-[#80617F]">
-                    YOUR PERSONAL COLOR
-                  </span>
-
-                  <h3 className="mt-3 text-4xl font-black uppercase leading-tight text-[#80617F] md:text-5xl">
-                    {formatColorName(result.analysis.predicted_class)}
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-6 text-[#887D89]">
-                    {result.message}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border-2 border-[#39283D] bg-[#D9C9DF] p-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-black uppercase">
-                      AI confidence
+        {/* TAHAP 3: HASIL ANALISIS & VIRTUAL MAKEUP STUDIO */}
+        {result && photo && (
+          <div className="space-y-12 md:space-y-16 pb-12">
+            {/* 1. Kartu Ringkasan Personal Color */}
+            <section className="glass-card rounded-2xl p-6 md:p-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-center">
+                {/* Kiri: Foto Wajah Pengguna & Identitas Musim Warna */}
+                <div className="lg:col-span-7 flex flex-col sm:flex-row items-center sm:items-start gap-6 md:gap-8 text-center sm:text-left">
+                  <div className="relative shrink-0">
+                    <div className="w-40 h-40 md:w-48 md:h-48 rounded-full p-1.5 bg-gradient-to-tr from-primary-container via-secondary-container to-primary shadow-lg">
+                      <div className="w-full h-full rounded-full overflow-hidden bg-surface-container-lowest">
+                        <img
+                          src={photo}
+                          alt="Foto wajah pengguna yang dianalisis"
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                    </div>
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-surface-container-lowest border border-primary-container/40 text-primary text-[11px] font-semibold shadow-sm whitespace-nowrap">
+                      Verified Scan
                     </span>
-                    <strong className="text-xl font-black text-[#80617F]">
-                      {confidence.toFixed(2)}%
-                    </strong>
                   </div>
 
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-primary uppercase tracking-widest">
+                        Personal Color Result
+                      </p>
+                      <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-on-surface">
+                        {formatColorName(result.analysis.predicted_class)}
+                      </h1>
+                    </div>
+
+                    <div className="flex flex-wrap justify-center sm:justify-start gap-2.5">
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container text-on-primary-container border border-primary-container/40 text-xs font-semibold">
+                        <span className="material-symbols-outlined text-[16px] text-primary">
+                          palette
+                        </span>
+                        Undertone: {matchedSeason.undertone}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant border border-secondary-container text-xs font-semibold">
+                        <span className="material-symbols-outlined text-[16px] text-secondary">
+                          eco
+                        </span>
+                        Season: {formatColorName(result.analysis.season)}
+                      </span>
+                    </div>
+
+                    <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
+                      {matchedSeason.description}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Kanan: AI Confidence Score & Detail Teknis */}
+                <div className="lg:col-span-5 glass-floating rounded-2xl p-6 space-y-5 border border-outline-variant/40">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-on-surface-variant flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[20px] text-primary">
+                          auto_awesome
+                        </span>
+                        AI Confidence Score
+                      </span>
+                      <span className="font-serif text-2xl font-bold text-primary">
+                        {confidence.toFixed(1)}% Match
+                      </span>
+                    </div>
+
+                    <div className="w-full h-3 rounded-full bg-surface-container-highest overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-primary-container via-primary to-secondary-container transition-all duration-700"
+                        style={{
+                          width: `${Math.min(100, Math.max(0, confidence))}%`,
+                        }}
+                      />
+                    </div>
+
+                    <p className="text-xs text-on-surface-variant leading-relaxed">
+                      {confidence < 50
+                        ? "Confidence prediksi masih rendah. Gunakan hasil ini sebagai inspirasi awal."
+                        : result.message}
+                    </p>
+                  </div>
+
+                  <div className="h-px bg-outline-variant/50" />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="p-3.5 rounded-xl bg-surface-container-low">
+                      <p className="text-[11px] font-semibold text-on-surface-variant uppercase">
+                        Nama Model
+                      </p>
+                      <p className="text-sm font-semibold text-on-surface mt-0.5 truncate">
+                        {result.analysis.model}
+                      </p>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-surface-container-low">
+                      <p className="text-[11px] font-semibold text-on-surface-variant uppercase">
+                        Epoch
+                      </p>
+                      <p className="text-sm font-semibold text-on-surface mt-0.5">
+                        Epoch {result.analysis.checkpoint_epoch}
+                      </p>
+                    </div>
+
+                    <div className="sm:col-span-2 p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[11px] font-semibold text-on-surface-variant uppercase">
+                          Status Penyimpanan Foto
+                        </p>
+                        <p className="text-sm font-semibold text-on-surface mt-0.5">
+                          {result.storage_status} (Privasi Terjaga)
+                        </p>
+                      </div>
+                      <span className="material-symbols-outlined text-[24px] text-primary">
+                        verified_user
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 2. Palet Warna Rekomendasi (Color Swatches) */}
+            <section className="space-y-6">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <h2 className="font-serif text-3xl font-medium text-on-surface">
+                    Palet Warna Rekomendasi
+                  </h2>
+                  <p className="text-sm sm:text-base text-on-surface-variant">
+                    Delapan rona kurasi terbaik untuk menonjolkan karakter{" "}
+                    {formatColorName(result.analysis.predicted_class)} Anda.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-primary bg-surface-container px-4 py-1.5 rounded-full self-start md:self-auto">
+                  8 Curated Swatches
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+                {matchedSeason.swatches.map((swatch) => (
                   <div
-                    className="mt-4 h-4 overflow-hidden rounded-full border-2 border-[#39283D] bg-white"
-                    role="progressbar"
-                    aria-valuenow={confidence}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label="AI confidence"
+                    key={swatch.name}
+                    className="glass-card rounded-xl p-4 flex flex-col items-center text-center gap-3 hover:-translate-y-1 transition-transform duration-200"
                   >
                     <div
-                      className="h-full bg-[#80617F] transition-all duration-700"
-                      style={{
-                        width: `${Math.min(100, Math.max(0, confidence))}%`,
-                      }}
+                      className="w-16 h-16 rounded-full shadow-md ring-2 ring-surface-container-lowest"
+                      style={{ backgroundColor: swatch.hex }}
                     />
+                    <div>
+                      <p className="text-sm font-semibold text-on-surface leading-tight">
+                        {swatch.name}
+                      </p>
+                      <p className="text-xs text-on-surface-variant mt-1">
+                        {swatch.hex}
+                      </p>
+                    </div>
                   </div>
+                ))}
+              </div>
+            </section>
 
-                  {confidence < 50 && (
-                    <p className="mt-3 text-xs leading-5 text-[#887D89]">
-                      Confidence prediksi masih rendah. Gunakan hasil ini
-                      sebagai inspirasi awal, bukan penilaian personal
-                      color yang pasti.
-                    </p>
-                  )}
+            {/* 3. Rekomendasi Produk & Shade Makeup */}
+            <section className="space-y-8">
+              <div className="space-y-1.5">
+                <h2 className="font-serif text-3xl font-medium text-on-surface">
+                  Rekomendasi Produk &amp; Shade Makeup
+                </h2>
+                <p className="text-sm sm:text-base text-on-surface-variant">
+                  Pilihan warna dan pigmen yang dikalibrasi khusus berdasarkan
+                  hasil analisis AI Anda.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {result.makeup_recommendations.categories.map((cat) => {
+                  const iconName =
+                    CATEGORY_ICONS[cat.category.toLowerCase()] || "auto_awesome";
+                  return (
+                    <div
+                      key={cat.category}
+                      className="glass-card rounded-xl p-6 space-y-4"
+                    >
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-serif text-xl font-semibold text-on-surface">
+                          {formatColorName(cat.category)}
+                        </h3>
+                        <span className="material-symbols-outlined text-primary">
+                          {iconName}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {cat.shades.map((shadeName) => (
+                          <span
+                            key={shadeName}
+                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/50 text-xs font-medium text-on-surface"
+                          >
+                            <span
+                              className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15"
+                              style={{
+                                backgroundColor: getShadeColor(shadeName),
+                              }}
+                            />
+                            {shadeName}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowVirtualMakeup((prev) => !prev)}
+                  className="inline-flex items-center justify-center gap-2.5 min-h-[56px] px-8 py-3.5 rounded-full bg-primary text-on-primary text-sm font-semibold tracking-wide shadow-md hover:bg-on-primary-fixed-variant active:scale-[0.98] transition-all"
+                >
+                  <span className="material-symbols-outlined text-[20px]">
+                    auto_fix_high
+                  </span>
+                  <span>
+                    {showVirtualMakeup
+                      ? "Sembunyikan Studio Virtual Try-On"
+                      : "Coba Makeup Live (Virtual Try-On)"}
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            {/* 4. Panel Virtual Makeup Try-On (Live Studio) */}
+            {showVirtualMakeup && (
+              <VirtualMakeupTryOn
+                beforeImage={photo}
+                personalColor={result.makeup_recommendations.personal_color}
+                recommendations={result.makeup_recommendations.categories}
+                onClose={() => setShowVirtualMakeup(false)}
+              />
+            )}
+
+            {/* Disclaimer Eksperimental & Tombol Analisis Ulang */}
+            <section className="max-w-3xl mx-auto space-y-6 text-center">
+              <div className="glass-card rounded-xl p-5 md:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-4 text-left border border-outline-variant/50">
+                <span className="material-symbols-outlined text-primary text-[24px] shrink-0 mt-0.5">
+                  info
+                </span>
+                <div className="text-xs sm:text-sm text-on-surface-variant space-y-1.5 leading-relaxed">
+                  <p>
+                    <strong className="text-on-surface font-semibold">
+                      Catatan Eksperimental:
+                    </strong>{" "}
+                    {result.makeup_recommendations.disclaimer}
+                  </p>
+                  <p>{result.disclaimer}</p>
                 </div>
               </div>
 
-              <div className="mt-8 grid gap-3 border-t-2 border-dashed border-[#D9C9DF] pt-6 text-xs text-[#887D89] sm:grid-cols-2">
-                <p>
-                  <strong>Model:</strong> {result.analysis.model}
-                </p>
-                <p>
-                  <strong>Experiment:</strong> {result.analysis.experiment}
-                </p>
-                <p>
-                  <strong>Checkpoint:</strong> Epoch{" "}
-                  {result.analysis.checkpoint_epoch}
-                </p>
-                <p>
-                  <strong>Device:</strong> {result.analysis.device}
-                </p>
-                <p>
-                  <strong>Image:</strong> {result.image.width} Ã—{" "}
-                  {result.image.height} ({result.image.format})
-                </p>
-                <p>
-                  <strong>Photo storage:</strong> {result.storage_status}
-                </p>
-              </div>
-            </div>
-
-            {/* VIRTUAL MAKEUP STUDIO */}
-            <div className="mx-auto mt-10 max-w-5xl text-center">
-              <div className="rounded-[1.8rem] border border-[#39283D] bg-[#F3E2E5] p-6 shadow-lg shadow-[#39283D]/10">
-                <p className="text-xs font-black tracking-widest">
-                  VIRTUAL BEAUTY EXPERIENCE
-                </p>
-                <h3 className="mt-2 text-2xl font-black">
-                  Try your recommended makeup
-                </h3>
-                <p className="mx-auto mt-2 max-w-xl text-sm text-[#887D89]">
-                  Coba berbagai warna lipstick, blush, dan eyeshadow
-                  secara langsung melalui kamera.
-                </p>
+              <div>
                 <button
                   type="button"
-                  onClick={() => setShowVirtualMakeup((current) => !current)}
-                  disabled={!photo}
-                  className="mt-5 rounded-full border-2 border-[#39283D] bg-[#80617F] px-7 py-3 text-xs font-black uppercase text-white shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5 disabled:opacity-50"
+                  onClick={resetPhoto}
+                  className="inline-flex items-center justify-center gap-2 min-h-[56px] px-8 py-3.5 rounded-full bg-surface-container-lowest border border-primary-container text-on-surface text-sm font-semibold shadow-sm hover:bg-surface-container-low active:scale-[0.98] transition-all"
                 >
-                  {showVirtualMakeup ? "Close Makeup Studio" : "Try Makeup Live"}
+                  <span className="material-symbols-outlined text-[20px] text-primary">
+                    refresh
+                  </span>
+                  <span>Analisis Foto Lain</span>
                 </button>
               </div>
-
-              {showVirtualMakeup && photo && (
-                <VirtualMakeupTryOn
-                  beforeImage={photo}
-                  personalColor={result.makeup_recommendations.personal_color}
-                  recommendations={result.makeup_recommendations.categories}
-                  onClose={() => setShowVirtualMakeup(false)}
-                />
-              )}
-            </div>
-
-            {/* MAKEUP RECOMMENDATIONS */}
-            <div className="mx-auto mt-14 max-w-5xl">
-              <div className="text-center">
-                <span className="text-[10px] font-black tracking-[0.2em] text-[#80617F]">
-                  YOUR PERSONALIZED MAKEUP GUIDE
-                </span>
-
-                <h3 className="mt-3 text-3xl font-black uppercase md:text-5xl">
-                  Your beauty palette
-                </h3>
-
-                <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#887D89]">
-                  Eksplorasi warna makeup yang direkomendasikan berdasarkan
-                  hasil personal color kamu.
-                </p>
-              </div>
-
-              <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                {result.makeup_recommendations.categories.map(
-                  (item, index) => {
-                    const info = CATEGORY_INFO[item.category] || {
-                      title: formatColorName(item.category),
-                      emoji: "âœ¨",
-                      description: "Inspirasi warna untuk kamu.",
-                    };
-
-                    const backgrounds = [
-                      "bg-[#F3E2E5]",
-                      "bg-[#D9C9DF]",
-                      "bg-[#dce8fb]",
-                      "bg-[#f7e6bc]",
-                    ];
-
-                    return (
-                      <article
-                        key={item.category}
-                        className={`rounded-[1.8rem] border border-[#39283D] p-6 shadow-lg shadow-[#39283D]/10 ${backgrounds[index % backgrounds.length]}`}
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#39283D] bg-white text-3xl">
-                            {info.emoji}
-                          </div>
-
-                          <div>
-                            <h4 className="text-xl font-black uppercase">
-                              {info.title}
-                            </h4>
-                            <p className="mt-1 text-xs text-[#887D89]">
-                              {info.description}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="mt-6 flex flex-wrap gap-2">
-                          {item.shades.map((shade) => (
-                            <span
-                              key={shade}
-                              className="rounded-full border-2 border-[#39283D] bg-white px-3 py-2 text-xs font-bold text-[#39283D]"
-                            >
-                              {shade}
-                            </span>
-                          ))}
-                        </div>
-                      </article>
-                    );
-                  }
-                )}
-              </div>
-
-              <div className="mt-6 rounded-[1.5rem] border-2 border-[#39283D] bg-[#FFFAF7] p-5 text-xs leading-6 text-[#887D89] shadow-lg shadow-[#39283D]/10">
-                <strong className="text-[#39283D]">
-                  A little reminder âœ¦
-                </strong>
-                <p className="mt-2">
-                  {result.makeup_recommendations.disclaimer}
-                </p>
-                <p className="mt-2">{result.disclaimer}</p>
-                <p className="mt-2">
-                  Confidence adalah skor prediksi model, bukan ukuran
-                  kepastian atau akurasi penilaian personal color.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-10 text-center">
-              <button
-                type="button"
-                onClick={resetPhoto}
-                className="rounded-full border-2 border-[#39283D] bg-[#F3E2E5] px-8 py-4 text-xs font-black uppercase shadow-lg shadow-[#39283D]/10 transition hover:-translate-y-0.5"
-              >
-                â†» Analyze Another Photo
-              </button>
-            </div>
-          </section>
+            </section>
+          </div>
         )}
-      </section>
+      </main>
 
-      {/* FOOTER */}
-      <footer className="relative z-10 border-t-[3px] border-[#39283D] bg-[#D9C9DF] px-5 py-8 text-center">
-        <Link href="/" className="text-xl font-black">
-          color<span className="text-[#80617F]">mate.</span>
-        </Link>
-        <p className="mt-2 text-[10px] font-bold tracking-widest text-[#887D89]">
-          YOUR COLOR, YOUR STORY. âœ¦
-        </p>
+      {/* Footer */}
+      <footer className="w-full bg-surface-container-low border-t border-outline-variant/30 mt-auto">
+        <div className="w-full max-w-7xl mx-auto px-8 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex flex-col items-center md:items-start gap-1">
+            <span className="font-serif text-xl font-bold text-on-surface">
+              colormate. BEAUTY STUDIO
+            </span>
+            <p className="text-xs text-on-surface-variant">
+              © 2026 ColorMate Atelier. AI Personal Color &amp; Virtual Makeup
+              Studio.
+            </p>
+          </div>
+          <div className="flex items-center gap-6">
+            <Link
+              href="/#about"
+              className="text-on-surface-variant text-xs font-medium hover:text-primary transition-colors"
+            >
+              About
+            </Link>
+            <Link
+              href="/#color-seasons"
+              className="text-on-surface-variant text-xs font-medium hover:text-primary transition-colors"
+            >
+              Color Seasons
+            </Link>
+            <Link
+              href="/#how-it-works"
+              className="text-on-surface-variant text-xs font-medium hover:text-primary transition-colors"
+            >
+              How It Works
+            </Link>
+          </div>
+        </div>
       </footer>
-    </main>
+    </div>
   );
 }
