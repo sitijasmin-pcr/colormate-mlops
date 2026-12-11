@@ -6,6 +6,7 @@ import type { ChangeEvent } from "react";
 import VirtualMakeupTryOn, {
   getShadeColor,
 } from "./components/VirtualMakeupTryOn";
+import ColorMateChat from "./components/ColorMateChat";
 
 type MakeupCategory = {
   category: string;
@@ -1217,6 +1218,16 @@ export default function ScanPage() {
           </div>
         </div>
       </footer>
+      <ColorMateChat
+        season={
+          result ? formatColorName(result.analysis.predicted_class) : undefined
+        }
+        undertone={result ? matchedSeason.undertone : undefined}
+        confidence={result ? Number(confidence.toFixed(1)) : undefined}
+        palette={
+          result ? matchedSeason.swatches.map((s) => s.name) : undefined
+        }
+      />
     </div>
   );
 }
