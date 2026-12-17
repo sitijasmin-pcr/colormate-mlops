@@ -1,4 +1,4 @@
-﻿.git
+.git
 .venv
 **/__pycache__
 **/*.pyc
@@ -12,3 +12,6 @@ models/checkpoints/
 *.onnx
 .env
 .env.*
+
+# Include the Qualcomm face attribute ONNX model
+!models/accessory_detector/qualcomm-face-attributes/face_attrib_net-onnx-float/face_attrib_net_onnx/face_attrib_net.onnx

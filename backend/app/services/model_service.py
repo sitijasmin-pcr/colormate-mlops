@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CHECKPOINT_PATH = (
     ROOT / "models"
     / "checkpoints"
-    / "colormate_resnet18_experiment01.pt"
+    / "colormate_resnet18_experiment03.pt"
 )
 
 CHECKPOINT_PATH = Path(
@@ -30,6 +30,21 @@ DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
+EXPECTED_CLASS_NAMES = [
+    "autumn_deep",
+    "autumn_soft",
+    "autumn_warm",
+    "spring_bright",
+    "spring_light",
+    "spring_warm",
+    "summer_cool",
+    "summer_light",
+    "summer_soft",
+    "winter_bright",
+    "winter_cool",
+    "winter_deep",
+]
+
 IMAGE_TRANSFORM = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
@@ -42,7 +57,7 @@ IMAGE_TRANSFORM = transforms.Compose([
 
 @lru_cache(maxsize=1)
 def load_model():
-    """Load the best ResNet18 checkpoint once."""
+    """Load the ColorMate ResNet18 Experiment 03 checkpoint once."""
 
     if not CHECKPOINT_PATH.exists():
         raise FileNotFoundError(
@@ -55,22 +70,46 @@ def load_model():
         weights_only=True,
     )
 
+    if checkpoint.get("experiment") != "resnet18_experiment03":
+        raise ValueError("Unexpected checkpoint experiment.")
+
+    if checkpoint.get("architecture") != "resnet18":
+        raise ValueError("Unexpected model architecture.")
+
     class_names = checkpoint["class_names"]
     num_classes = checkpoint["num_classes"]
+
+    if num_classes != len(EXPECTED_CLASS_NAMES):
+        raise ValueError("Unexpected number of classes.")
+
+    if class_names != EXPECTED_CLASS_NAMES:
+        raise ValueError(
+            "Checkpoint class names or their order do not match."
+        )
 
     if len(class_names) != num_classes:
         raise ValueError(
             "Checkpoint class names do not match num_classes."
         )
 
+    config = checkpoint.get("config", {})
+    dropout_rate = float(config.get("dropout_rate", 0.4))
+
+    if not 0.0 <= dropout_rate < 1.0:
+        raise ValueError("Invalid dropout rate in checkpoint config.")
+
     model = resnet18(weights=None)
 
-    model.fc = nn.Linear(
-        model.fc.in_features,
-        num_classes,
+    model.fc = nn.Sequential(
+        nn.Dropout(p=dropout_rate),
+        nn.Linear(model.fc.in_features, num_classes),
     )
 
-    model.load_state_dict(checkpoint["model_state_dict"])
+    model.load_state_dict(
+        checkpoint["model_state_dict"],
+        strict=True,
+    )
+
     model = model.to(DEVICE)
     model.eval()
 

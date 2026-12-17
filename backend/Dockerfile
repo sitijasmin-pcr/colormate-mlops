@@ -1,4 +1,4 @@
-﻿FROM python:3.13-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -13,6 +13,7 @@ RUN pip install --upgrade pip && \
 
 COPY backend ./backend
 
+COPY models/accessory_detector/qualcomm-face-attributes/face_attrib_net-onnx-float/face_attrib_net_onnx/face_attrib_net.onnx ./models/accessory_detector/qualcomm-face-attributes/face_attrib_net-onnx-float/face_attrib_net_onnx/face_attrib_net.onnx
 EXPOSE 10000
 
 CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]

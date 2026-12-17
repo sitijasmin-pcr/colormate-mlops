@@ -1,4 +1,4 @@
-﻿
+
 # Python
 __pycache__/
 *.py[cod]
@@ -75,3 +75,6 @@ reports/packages-before-opencv-fix.txt
 
 # Unused baseline checkpoint
 /models/checkpoints/colormate_cnn_baseline.pt
+
+# Keep the Qualcomm face attribute ONNX model
+!models/accessory_detector/qualcomm-face-attributes/face_attrib_net-onnx-float/face_attrib_net_onnx/face_attrib_net.onnx

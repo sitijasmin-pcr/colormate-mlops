@@ -1,4 +1,4 @@
-﻿MAKEUP_RECOMMENDATIONS = {
+MAKEUP_RECOMMENDATIONS = {
     "autumn_deep": {
         "lipstick": ["Deep brick red", "Brown burgundy", "Warm wine"],
         "foundation": ["Pilih berdasarkan kedalaman warna kulit dan undertone hangat atau netral"],
@@ -74,10 +74,65 @@
 }
 
 
+EXTENDED_CATEGORY_GUIDES = {
+    "autumn": {
+        "primer": ["Hydrating atau smoothing primer"],
+        "concealer": ["Warm beige", "Golden beige", "Warm neutral"],
+        "powder": ["Warm beige", "Translucent warm"],
+        "eyeliner": ["Soft brown", "Chocolate brown", "Bronze brown"],
+        "mascara": ["Brown black", "Deep brown"],
+        "eyebrows": ["Warm brown", "Deep warm brown"],
+        "highlighter": ["Champagne gold", "Warm bronze"],
+        "lip_care": ["Nourishing lip balm", "Clear lip gloss"],
+        "setting": ["Natural glow", "Soft matte setting spray"],
+    },
+    "spring": {
+        "primer": ["Hydrating atau illuminating primer"],
+        "concealer": ["Light warm beige", "Peach beige", "Warm neutral"],
+        "powder": ["Light warm beige", "Translucent powder"],
+        "eyeliner": ["Soft brown", "Peach brown"],
+        "mascara": ["Brown black", "Soft black"],
+        "eyebrows": ["Natural warm brown", "Soft brown"],
+        "highlighter": ["Champagne", "Soft golden pearl"],
+        "lip_care": ["Hydrating lip balm", "Clear gloss"],
+        "setting": ["Natural glow", "Dewy setting spray"],
+    },
+    "summer": {
+        "primer": ["Hydrating atau smoothing primer"],
+        "concealer": ["Cool beige", "Neutral beige", "Rosy beige"],
+        "powder": ["Translucent", "Neutral beige"],
+        "eyeliner": ["Grey brown", "Soft charcoal"],
+        "mascara": ["Soft black", "Brown black"],
+        "eyebrows": ["Ash brown", "Soft cool brown"],
+        "highlighter": ["Pearl pink", "Cool champagne"],
+        "lip_care": ["Nourishing lip balm", "Clear lip gloss"],
+        "setting": ["Natural satin", "Soft glow setting spray"],
+    },
+    "winter": {
+        "primer": ["Smoothing atau blurring primer"],
+        "concealer": ["Cool beige", "Neutral beige", "Rosy beige"],
+        "powder": ["Translucent", "Neutral powder"],
+        "eyeliner": ["Charcoal", "Black", "Deep plum"],
+        "mascara": ["Black", "Deep black"],
+        "eyebrows": ["Cool dark brown", "Deep ash brown"],
+        "highlighter": ["Icy pearl", "Cool champagne"],
+        "lip_care": ["Nourishing lip balm", "Clear gloss"],
+        "setting": ["Natural satin", "Long-wear setting spray"],
+    },
+}
+
 def get_makeup_recommendations(predicted_class: str) -> dict:
     """Return makeup color suggestions for a predicted personal color."""
 
-    recommendations = MAKEUP_RECOMMENDATIONS.get(predicted_class.lower())
+    class_name = predicted_class.lower()
+    recommendations = MAKEUP_RECOMMENDATIONS.get(class_name)
+
+    if recommendations is not None:
+        season = class_name.split("_", 1)[0]
+        recommendations = {
+            **recommendations,
+            **EXTENDED_CATEGORY_GUIDES.get(season, {}),
+        }
 
     if recommendations is None:
         raise ValueError(
