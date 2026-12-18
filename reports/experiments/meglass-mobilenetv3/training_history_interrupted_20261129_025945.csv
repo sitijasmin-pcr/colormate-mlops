@@ -1,0 +1,1 @@
+epoch,train_loss,train_accuracy,val_loss,val_accuracy,val_precision_glasses,val_recall_glasses,val_f1_glasses,tn,fp,fn,tp,learning_rate,epoch_seconds

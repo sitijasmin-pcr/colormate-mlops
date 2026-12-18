@@ -1,0 +1,8 @@
+{
+  "experiment": "meglass-mobilenetv3-baseline",
+  "best_epoch": 1,
+  "best_validation_loss": 0.009618899064844188,
+  "epochs_completed": 5,
+  "best_checkpoint": "C:\\Users\\YASMIN\\Documents\\colormate-mlops\\models\\accessory_detector\\meglass-mobilenetv3\\best_model.pth",
+  "history": "C:\\Users\\YASMIN\\Documents\\colormate-mlops\\reports\\experiments\\meglass-mobilenetv3\\training_history.csv"
+}

@@ -1,0 +1,722 @@
+{
+    "schema_version":  "1.0.0",
+    "catalog_name":  "ColorMate Makeup Style Catalog",
+    "description":  "A modular makeup style taxonomy. Style inspiration is independent from personal color classification.",
+    "dimensions":  {
+                       "intensity":  [
+                                         {
+                                             "id":  "light",
+                                             "label":  "Light",
+                                             "description":  "Sheer coverage and subtle definition."
+                                         },
+                                         {
+                                             "id":  "medium",
+                                             "label":  "Medium",
+                                             "description":  "Balanced coverage and visible definition."
+                                         },
+                                         {
+                                             "id":  "full",
+                                             "label":  "Full",
+                                             "description":  "High coverage and strong definition."
+                                         }
+                                     ],
+                       "finish":  [
+                                      {
+                                          "id":  "dewy",
+                                          "label":  "Dewy"
+                                      },
+                                      {
+                                          "id":  "natural",
+                                          "label":  "Natural"
+                                      },
+                                      {
+                                          "id":  "satin",
+                                          "label":  "Satin"
+                                      },
+                                      {
+                                          "id":  "matte",
+                                          "label":  "Matte"
+                                      },
+                                      {
+                                          "id":  "velvet",
+                                          "label":  "Velvet"
+                                      }
+                                  ],
+                       "inspiration":  [
+                                           {
+                                               "id":  "korean",
+                                               "label":  "Korean / K-Beauty",
+                                               "technique":  "Soft gradients, balanced complexion, and gentle definition."
+                                           },
+                                           {
+                                               "id":  "japanese_igari",
+                                               "label":  "Japanese / Igari",
+                                               "technique":  "Blush-focused placement with soft, airy details."
+                                           },
+                                           {
+                                               "id":  "chinese_douyin",
+                                               "label":  "Chinese / Douyin",
+                                               "technique":  "Defined eye styling, dimensional shimmer, and gradient lips."
+                                           },
+                                           {
+                                               "id":  "thai",
+                                               "label":  "Thai Makeup",
+                                               "technique":  "Polished complexion, defined features, and balanced warmth."
+                                           },
+                                           {
+                                               "id":  "western",
+                                               "label":  "Western / American",
+                                               "technique":  "Flexible sculpting, complexion definition, and varied eye looks."
+                                           },
+                                           {
+                                               "id":  "latina",
+                                               "label":  "Latina-inspired",
+                                               "technique":  "Defined brows, warm dimension, and expressive lip styling."
+                                           },
+                                           {
+                                               "id":  "arabian",
+                                               "label":  "Arabian / Middle Eastern-inspired",
+                                               "technique":  "Emphasized eyes, layered liner, and defined lashes."
+                                           },
+                                           {
+                                               "id":  "desi",
+                                               "label":  "Indian / Desi-inspired",
+                                               "technique":  "Expressive eyes, kajal or liner, and occasion-aware color styling."
+                                           }
+                                       ],
+                       "aesthetic":  [
+                                         {
+                                             "id":  "peach",
+                                             "label":  "Peach"
+                                         },
+                                         {
+                                             "id":  "strawberry",
+                                             "label":  "Strawberry"
+                                         },
+                                         {
+                                             "id":  "tomato",
+                                             "label":  "Tomato"
+                                         },
+                                         {
+                                             "id":  "latte",
+                                             "label":  "Latte"
+                                         },
+                                         {
+                                             "id":  "espresso",
+                                             "label":  "Espresso"
+                                         },
+                                         {
+                                             "id":  "monochromatic",
+                                             "label":  "Monochromatic"
+                                         },
+                                         {
+                                             "id":  "coquette",
+                                             "label":  "Coquette / Balletcore"
+                                         },
+                                         {
+                                             "id":  "grunge",
+                                             "label":  "Grunge / Dark Feminine"
+                                         },
+                                         {
+                                             "id":  "sunkissed",
+                                             "label":  "Sunkissed / Bronzy"
+                                         }
+                                     ],
+                       "occasion":  [
+                                        {
+                                            "id":  "daily",
+                                            "label":  "Daily / Campus"
+                                        },
+                                        {
+                                            "id":  "office",
+                                            "label":  "Office"
+                                        },
+                                        {
+                                            "id":  "formal",
+                                            "label":  "Formal"
+                                        },
+                                        {
+                                            "id":  "party",
+                                            "label":  "Party"
+                                        },
+                                        {
+                                            "id":  "bridal",
+                                            "label":  "Bridal / Wedding"
+                                        },
+                                        {
+                                            "id":  "editorial",
+                                            "label":  "Editorial / Avant-Garde"
+                                        },
+                                        {
+                                            "id":  "stage",
+                                            "label":  "Stage / Character / SFX"
+                                        }
+                                    ]
+                   },
+    "looks":  [
+                  {
+                      "id":  "natural",
+                      "name":  "Natural / No-Makeup Makeup",
+                      "intensity":  "light",
+                      "finishes":  [
+                                       "natural",
+                                       "satin"
+                                   ],
+                      "techniques":  [
+                                         "sheer_base",
+                                         "subtle_blush",
+                                         "soft_lip"
+                                     ],
+                      "description":  "Tampilan ringan yang menonjolkan fitur wajah tanpa terlihat berat.",
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "office",
+                                                 "formal"
+                                             ]
+                  },
+                  {
+                      "id":  "clean_girl",
+                      "name":  "Clean Girl Makeup",
+                      "intensity":  "light",
+                      "finishes":  [
+                                       "dewy",
+                                       "natural"
+                                   ],
+                      "techniques":  [
+                                         "fresh_complexion",
+                                         "groomed_brows",
+                                         "glossy_lip"
+                                     ],
+                      "description":  "Tampilan segar dengan complexion rapi, alis tertata, dan detail minimal.",
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "office",
+                                                 "formal"
+                                             ]
+                  },
+                  {
+                      "id":  "soft_glam",
+                      "name":  "Soft Glam",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "satin",
+                                       "dewy",
+                                       "velvet"
+                                   ],
+                      "techniques":  [
+                                         "soft_definition",
+                                         "blended_eyes",
+                                         "dimensional_cheeks"
+                                     ],
+                      "description":  "Definisi mata dan wajah yang halus dengan hasil elegan.",
+                      "suitable_occasions":  [
+                                                 "office",
+                                                 "formal",
+                                                 "party",
+                                                 "bridal"
+                                             ]
+                  },
+                  {
+                      "id":  "full_glam",
+                      "name":  "Full Glam / Bold Makeup",
+                      "intensity":  "full",
+                      "finishes":  [
+                                       "matte",
+                                       "satin",
+                                       "velvet"
+                                   ],
+                      "techniques":  [
+                                         "full_coverage",
+                                         "defined_eyes",
+                                         "sculpted_features"
+                                     ],
+                      "description":  "Tampilan berdampak kuat dengan definisi fitur yang lebih tegas.",
+                      "suitable_occasions":  [
+                                                 "party",
+                                                 "bridal",
+                                                 "stage"
+                                             ]
+                  },
+                  {
+                      "id":  "korean_fresh",
+                      "name":  "Korean Fresh Look",
+                      "intensity":  "light",
+                      "finishes":  [
+                                       "dewy",
+                                       "natural"
+                                   ],
+                      "inspiration":  "korean",
+                      "techniques":  [
+                                         "soft_gradient_lip",
+                                         "subtle_aegyo_sal",
+                                         "fresh_complexion"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "office",
+                                                 "formal"
+                                             ],
+                      "description":  "Tampilan segar dengan complexion ringan, gradasi warna bibir, dan detail mata lembut. Terinspirasi teknik K-Beauty."
+                  },
+                  {
+                      "id":  "igari",
+                      "name":  "Japanese Igari Look",
+                      "intensity":  "light",
+                      "finishes":  [
+                                       "dewy",
+                                       "natural"
+                                   ],
+                      "inspiration":  "japanese_igari",
+                      "techniques":  [
+                                         "blush_focused",
+                                         "soft_under_eye",
+                                         "diffused_lip"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "party"
+                                             ],
+                      "description":  "Tampilan youthful dengan fokus blush pada area pipi dan bawah mata, dipadukan bibir yang lembut dan menyebar."
+                  },
+                  {
+                      "id":  "douyin",
+                      "name":  "Chinese Douyin Look",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "dewy",
+                                       "satin"
+                                   ],
+                      "inspiration":  "chinese_douyin",
+                      "techniques":  [
+                                         "dimensional_eyes",
+                                         "glitter_accents",
+                                         "gradient_lip"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "party",
+                                                 "formal"
+                                             ],
+                      "description":  "Tampilan dimensional dengan detail mata berkilau, gradasi bibir, dan permainan highlight yang terarah."
+                  },
+                  {
+                      "id":  "thai_glam",
+                      "name":  "Thai Glam Look",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "satin",
+                                       "matte"
+                                   ],
+                      "inspiration":  "thai",
+                      "techniques":  [
+                                         "polished_base",
+                                         "defined_liner",
+                                         "balanced_contour"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "formal",
+                                                 "party"
+                                             ],
+                      "description":  "Gaya polished dengan complexion rapi, eyeliner terdefinisi, dan contour yang seimbang."
+                  },
+                  {
+                      "id":  "western_glam",
+                      "name":  "Western Glam Look",
+                      "intensity":  "full",
+                      "finishes":  [
+                                       "matte",
+                                       "satin"
+                                   ],
+                      "inspiration":  "western",
+                      "techniques":  [
+                                         "sculpted_base",
+                                         "blended_contour",
+                                         "defined_eye"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "party",
+                                                 "formal"
+                                             ],
+                      "description":  "Gaya glam dengan complexion terstruktur, contour yang dibaurkan, dan definisi mata yang tegas."
+                  },
+                  {
+                      "id":  "latina_glam",
+                      "name":  "Latina-inspired Glam",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "satin",
+                                       "matte"
+                                   ],
+                      "inspiration":  "latina",
+                      "techniques":  [
+                                         "defined_brows",
+                                         "warm_dimension",
+                                         "statement_lip"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "party",
+                                                 "formal"
+                                             ],
+                      "description":  "Tampilan ekspresif dengan alis terdefinisi, dimensi warna hangat, dan statement lip."
+                  },
+                  {
+                      "id":  "arabian_eye",
+                      "name":  "Arabian-inspired Eye Look",
+                      "intensity":  "full",
+                      "finishes":  [
+                                       "matte",
+                                       "satin"
+                                   ],
+                      "inspiration":  "arabian",
+                      "techniques":  [
+                                         "layered_eyeliner",
+                                         "defined_lashes",
+                                         "smoky_eye"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "party",
+                                                 "bridal",
+                                                 "formal"
+                                             ],
+                      "description":  "Tampilan yang menonjolkan mata melalui eyeliner berlapis, bulu mata terdefinisi, dan efek smoky."
+                  },
+                  {
+                      "id":  "desi_occasion",
+                      "name":  "Desi Occasion Look",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "satin",
+                                       "dewy"
+                                   ],
+                      "inspiration":  "desi",
+                      "techniques":  [
+                                         "kajal_definition",
+                                         "expressive_eyes",
+                                         "occasion_lip"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "formal",
+                                                 "bridal",
+                                                 "party"
+                                             ],
+                      "description":  "Gaya untuk acara khusus dengan penekanan pada kajal, ekspresi mata, dan warna bibir yang selaras."
+                  },
+                  {
+                      "id":  "latte",
+                      "name":  "Latte Makeup",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "satin",
+                                       "matte"
+                                   ],
+                      "aesthetic":  "latte",
+                      "techniques":  [
+                                         "soft_bronze",
+                                         "neutral_brown_eyes",
+                                         "muted_lip"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "office",
+                                                 "formal"
+                                             ],
+                      "description":  "Tampilan bernuansa kopi dengan bronze lembut, warna mata cokelat netral, dan bibir muted."
+                  },
+                  {
+                      "id":  "strawberry",
+                      "name":  "Strawberry Makeup",
+                      "intensity":  "light",
+                      "finishes":  [
+                                       "dewy",
+                                       "natural"
+                                   ],
+                      "aesthetic":  "strawberry",
+                      "techniques":  [
+                                         "fresh_blush",
+                                         "soft_pink_tones",
+                                         "glossy_lip"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "party"
+                                             ],
+                      "description":  "Tampilan segar bernuansa pink dengan blush lembut dan bibir glossy."
+                  },
+                  {
+                      "id":  "monochromatic",
+                      "name":  "Monochromatic Makeup",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "natural",
+                                       "satin",
+                                       "matte"
+                                   ],
+                      "aesthetic":  "monochromatic",
+                      "techniques":  [
+                                         "coordinated_lip_cheek_eye",
+                                         "unified_color_story"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "office",
+                                                 "formal",
+                                                 "party"
+                                             ],
+                      "description":  "Tampilan harmonis dengan keluarga warna yang senada pada mata, pipi, dan bibir."
+                  },
+                  {
+                      "id":  "sunkissed",
+                      "name":  "Sunkissed / Bronzy Look",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "dewy",
+                                       "satin"
+                                   ],
+                      "aesthetic":  "sunkissed",
+                      "techniques":  [
+                                         "bronzed_cheeks",
+                                         "warm_highlight",
+                                         "sun_touched_blush"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "party"
+                                             ],
+                      "description":  "Tampilan hangat seperti terkena sinar matahari dengan bronzed cheeks, highlight hangat, dan blush natural."
+                  },
+                  {
+                      "id":  "coquette",
+                      "name":  "Coquette / Balletcore",
+                      "intensity":  "light",
+                      "finishes":  [
+                                       "dewy",
+                                       "satin"
+                                   ],
+                      "aesthetic":  "coquette",
+                      "techniques":  [
+                                         "soft_blush",
+                                         "delicate_lashes",
+                                         "soft_pink_lip"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "party"
+                                             ],
+                      "description":  "Tampilan romantis dan delicate dengan blush lembut, bulu mata ringan, serta bibir pink."
+                  },
+                  {
+                      "id":  "grunge",
+                      "name":  "Grunge / Dark Feminine",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "matte",
+                                       "velvet"
+                                   ],
+                      "aesthetic":  "grunge",
+                      "techniques":  [
+                                         "smudged_liner",
+                                         "smoky_eye",
+                                         "muted_deep_lip"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "party",
+                                                 "editorial"
+                                             ],
+                      "description":  "Tampilan berkarakter dengan eyeliner smudged, smoky eyes, dan warna bibir yang lebih dalam."
+                  },
+                  {
+                      "id":  "vintage",
+                      "name":  "Vintage / Retro",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "matte",
+                                       "satin"
+                                   ],
+                      "techniques":  [
+                                         "era_inspired_liner",
+                                         "classic_lip_shape",
+                                         "defined_lashes"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "formal",
+                                                 "party",
+                                                 "editorial"
+                                             ],
+                      "description":  "Tampilan klasik yang mengambil inspirasi era tertentu melalui bentuk eyeliner, bibir, dan definisi bulu mata."
+                  },
+                  {
+                      "id":  "bridal",
+                      "name":  "Bridal Makeup",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "satin",
+                                       "natural",
+                                       "dewy"
+                                   ],
+                      "techniques":  [
+                                         "long_wear_base",
+                                         "balanced_definition",
+                                         "photo_ready_finish"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "bridal"
+                                             ],
+                      "description":  "Tampilan pengantin dengan complexion tahan lama, definisi wajah seimbang, dan hasil akhir yang tampak baik dalam fotografi."
+                  },
+                  {
+                      "id":  "editorial",
+                      "name":  "Editorial / Avant-Garde",
+                      "intensity":  "full",
+                      "finishes":  [
+                                       "matte",
+                                       "dewy",
+                                       "satin"
+                                   ],
+                      "techniques":  [
+                                         "creative_color_placement",
+                                         "graphic_details",
+                                         "artistic_contrast"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "editorial"
+                                             ],
+                      "description":  "Tampilan artistik yang mengeksplorasi penempatan warna, detail grafis, dan kontras untuk konsep visual kreatif."
+                  },
+                  {
+                      "id":  "stage_sfx",
+                      "name":  "Stage / Character / SFX",
+                      "intensity":  "full",
+                      "finishes":  [
+                                       "matte",
+                                       "satin"
+                                   ],
+                      "techniques":  [
+                                         "character_design",
+                                         "stage_visibility",
+                                         "special_effects"
+                                     ],
+                      "suitable_occasions":  [
+                                                 "stage"
+                                             ],
+                      "description":  "Tampilan karakter dan panggung yang dirancang agar detail visual tetap terbaca dari jarak jauh atau mendukung efek khusus."
+                  },
+                  {
+                      "id":  "peach",
+                      "name":  "Peach Makeup",
+                      "intensity":  "light",
+                      "finishes":  [
+                                       "dewy",
+                                       "natural",
+                                       "satin"
+                                   ],
+                      "aesthetic":  "peach",
+                      "techniques":  [
+                                         "peach_blush",
+                                         "soft_peach_eye",
+                                         "peach_tinted_lip"
+                                     ],
+                      "description":  "Tampilan lembut dan segar dengan nuansa peach pada pipi, mata, dan bibir. Intensitas warna dapat disesuaikan agar hasilnya tetap ringan.",
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "office",
+                                                 "formal",
+                                                 "party"
+                                             ]
+                  },
+                  {
+                      "id":  "tomato",
+                      "name":  "Tomato Makeup",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "dewy",
+                                       "satin",
+                                       "natural"
+                                   ],
+                      "aesthetic":  "tomato",
+                      "techniques":  [
+                                         "tomato_red_blush",
+                                         "diffused_cheek_color",
+                                         "balanced_lip_color"
+                                     ],
+                      "description":  "Tampilan segar dengan warna merah tomat sebagai aksen utama pada pipi dan sentuhan warna yang seimbang pada bibir. Intensitasnya dapat dibuat lebih ringan atau lebih tegas.",
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "party",
+                                                 "formal"
+                                             ]
+                  },
+                  {
+                      "id":  "espresso",
+                      "name":  "Espresso Makeup",
+                      "intensity":  "medium",
+                      "finishes":  [
+                                       "matte",
+                                       "velvet",
+                                       "satin"
+                                   ],
+                      "aesthetic":  "espresso",
+                      "techniques":  [
+                                         "deep_brown_eye",
+                                         "soft_brown_smoky_liner",
+                                         "muted_brown_lip"
+                                     ],
+                      "description":  "Tampilan bernuansa espresso dengan warna cokelat yang lebih dalam pada mata, definisi lembut, dan bibir muted. Memberikan kesan sophisticated tanpa harus menggunakan warna hitam yang dominan.",
+                      "suitable_occasions":  [
+                                                 "daily",
+                                                 "office",
+                                                 "formal",
+                                                 "party"
+                                             ]
+                  }
+              ],
+    "color_adaptation":  {
+                             "autumn":  {
+                                            "direction":  "warm, muted to rich, and earthy",
+                                            "examples":  [
+                                                             "warm terracotta",
+                                                             "olive",
+                                                             "bronze",
+                                                             "brick",
+                                                             "caramel"
+                                                         ]
+                                        },
+                             "spring":  {
+                                            "direction":  "warm, clear, and fresh",
+                                            "examples":  [
+                                                             "peach",
+                                                             "coral",
+                                                             "clear warm pink",
+                                                             "light gold",
+                                                             "apricot"
+                                                         ]
+                                        },
+                             "summer":  {
+                                            "direction":  "cool, soft, and muted",
+                                            "examples":  [
+                                                             "dusty rose",
+                                                             "mauve",
+                                                             "cool pink",
+                                                             "soft berry",
+                                                             "cool taupe"
+                                                         ]
+                                        },
+                             "winter":  {
+                                            "direction":  "cool, clear, and high contrast",
+                                            "examples":  [
+                                                             "berry",
+                                                             "plum",
+                                                             "blue-red",
+                                                             "cool rose",
+                                                             "charcoal"
+                                                         ]
+                                        }
+                         },
+    "rules":  [
+                  "Personal color changes color suggestions, not the user\u0027s selected cultural or aesthetic inspiration.",
+                  "Finish and intensity are independent dimensions and can be customized.",
+                  "Do not infer skin depth or exact foundation shade from personal color season.",
+                  "Cultural inspirations describe makeup techniques and are not fixed rules about people or cultures.",
+                  "Editorial and stage/SFX looks are specialized modes, not default daily recommendations.",
+                  "Product recommendations must come from the verified makeup catalog."
+              ]
+}

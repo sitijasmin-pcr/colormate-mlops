@@ -9,6 +9,12 @@ from backend.app.services.catalog_recommendation_service import (
 )
 
 
+from backend.app.schemas.makeup_style import MakeupStyleRecommendationRequest
+from backend.app.services.makeup_style_recommendation_service import (
+    get_makeup_style_options,
+    recommend_makeup_styles,
+)
+
 router = APIRouter()
 
 
@@ -168,3 +174,55 @@ async def live_face_quality_check(
 
     finally:
         await file.close()
+
+@router.get("/api/v1/makeup-styles/options")
+def makeup_style_options():
+    """Return available makeup style filters and look definitions."""
+
+    try:
+        return {
+            "status": "success",
+            "data": get_makeup_style_options(),
+        }
+    except Exception as error:
+        print(f"Makeup style options error: {error}")
+        raise HTTPException(
+            status_code=500,
+            detail="Makeup style options could not be loaded.",
+        )
+
+
+@router.post("/api/v1/makeup-styles/recommendations")
+def makeup_style_recommendations(
+    request: MakeupStyleRecommendationRequest,
+):
+    """
+    Recommend makeup styles using an existing personal color result.
+    This endpoint does not upload a photo or rerun the ML model.
+    """
+
+    try:
+        preferences = request.model_dump(exclude={"personal_color"})
+
+        result = recommend_makeup_styles(
+            predicted_class=request.personal_color,
+            **preferences,
+        )
+
+        return {
+            "status": "success",
+            "data": result,
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+    except Exception as error:
+        print(f"Makeup style recommendation error: {error}")
+        raise HTTPException(
+            status_code=500,
+            detail="Makeup style recommendations could not be generated.",
+        )

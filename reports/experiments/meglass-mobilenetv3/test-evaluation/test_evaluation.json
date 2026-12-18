@@ -1,0 +1,29 @@
+{
+  "experiment": "meglass-mobilenetv3-baseline",
+  "checkpoint_epoch": 1,
+  "checkpoint_validation_loss": 0.009618899064844188,
+  "test_samples": 6848,
+  "accuracy": 0.9957651869158879,
+  "macro_precision": 0.9938590035433923,
+  "macro_recall": 0.9962826836509913,
+  "macro_f1": 0.9950589396948157,
+  "class_metrics": {
+    "no_glasses": {
+      "precision": 0.9989382034402209,
+      "recall": 0.9949238578680203,
+      "f1": 0.996926989509378
+    },
+    "glasses": {
+      "precision": 0.9887798036465638,
+      "recall": 0.9976415094339622,
+      "f1": 0.9931908898802536
+    }
+  },
+  "confusion_matrix": {
+    "tn": 4704,
+    "fp": 24,
+    "fn": 5,
+    "tp": 2115
+  },
+  "evaluation_seconds": 83.25
+}

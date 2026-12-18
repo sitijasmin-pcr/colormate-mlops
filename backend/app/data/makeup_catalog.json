@@ -1,0 +1,474 @@
+{
+    "catalog_version":  "1.0.0",
+    "last_verified":  "2026-12-04",
+    "currency":  "IDR",
+    "brands":  [
+                   {
+                       "id":  "wardah",
+                       "name":  "Wardah",
+                       "website":  "https://www.wardahbeauty.com/"
+                   },
+                   {
+                       "id":  "skintific",
+                       "name":  "Skintific",
+                       "website":  "https://id.skintific.com/"
+                   }
+               ],
+    "products":  [
+                     {
+                         "id":  "wardah_colorfit_perfect_glow_cushion",
+                         "brand_id":  "wardah",
+                         "name":  "Colorfit Perfect Glow Cushion",
+                         "category":  "foundation",
+                         "product_type":  "cushion",
+                         "finish":  "glow",
+                         "shades":  [
+                                        {
+                                            "id":  "11C",
+                                            "name":  "11C Pink Fair",
+                                            "undertone":  "cool",
+                                            "skin_depth":  "fair"
+                                        },
+                                        {
+                                            "id":  "21C",
+                                            "name":  "21C Shell",
+                                            "undertone":  "cool",
+                                            "skin_depth":  "light"
+                                        },
+                                        {
+                                            "id":  "31C",
+                                            "name":  "31C Parfait",
+                                            "undertone":  "cool",
+                                            "skin_depth":  "light_medium"
+                                        },
+                                        {
+                                            "id":  "21W",
+                                            "name":  "21W Linen",
+                                            "undertone":  "warm",
+                                            "skin_depth":  "light"
+                                        },
+                                        {
+                                            "id":  "23W",
+                                            "name":  "23W Warm Ivory",
+                                            "undertone":  "warm",
+                                            "skin_depth":  "light"
+                                        },
+                                        {
+                                            "id":  "31W",
+                                            "name":  "31W CrÃƒÂ¨me Beige",
+                                            "undertone":  "warm",
+                                            "skin_depth":  "light_medium"
+                                        },
+                                        {
+                                            "id":  "34W",
+                                            "name":  "34W Honey",
+                                            "undertone":  "warm",
+                                            "skin_depth":  "medium"
+                                        },
+                                        {
+                                            "id":  "41W",
+                                            "name":  "41W Olive Sand",
+                                            "undertone":  "warm",
+                                            "skin_depth":  "medium"
+                                        },
+                                        {
+                                            "id":  "43W",
+                                            "name":  "43W Golden Sand",
+                                            "undertone":  "warm",
+                                            "skin_depth":  "medium"
+                                        },
+                                        {
+                                            "id":  "22N",
+                                            "name":  "22N Light Ivory",
+                                            "undertone":  "neutral",
+                                            "skin_depth":  "light"
+                                        },
+                                        {
+                                            "id":  "32N",
+                                            "name":  "32N Neutral Beige",
+                                            "undertone":  "neutral",
+                                            "skin_depth":  "light_medium"
+                                        },
+                                        {
+                                            "id":  "42N",
+                                            "name":  "42N Neutral Sand",
+                                            "undertone":  "neutral",
+                                            "skin_depth":  "medium"
+                                        },
+                                        {
+                                            "id":  "52N",
+                                            "name":  "52N Almond",
+                                            "undertone":  "neutral",
+                                            "skin_depth":  "medium_deep"
+                                        },
+                                        {
+                                            "id":  "33W",
+                                            "name":  "33W Olive Beige",
+                                            "undertone":  "warm",
+                                            "skin_depth":  "medium"
+                                        }
+                                    ],
+                         "shade_matching_policy":  "Personal color is not sufficient to determine foundation shade. Match skin depth and undertone using a direct jawline-to-neck swatch.",
+                         "hex_color":  null,
+                         "color_source":  "unavailable",
+                         "verification_status":  "official_product_and_shades_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/product/make-up/wardah-colorfit-perfect-glow-cushion",
+                                             "https://www.wardahbeauty.com/en/news/rekomendasi-makeup-untuk-cool-undertone"
+                                         ],
+                         "image_url":  "https://down-id.img.susercontent.com/file/id-11134207-7r98z-lzpl9ify3pi32f",
+                         "image_source":  "retailer_listing_image"
+                     },
+                     {
+                         "id":  "wardah_glasting_liquid_lip",
+                         "brand_id":  "wardah",
+                         "name":  "Glasting Liquid Lip",
+                         "category":  "lipstick",
+                         "product_type":  "liquid_lip",
+                         "finish":  "gloss",
+                         "shades":  [
+                                        {
+                                            "id":  "01",
+                                            "name":  "01 Caramel Coat"
+                                        },
+                                        {
+                                            "id":  "02",
+                                            "name":  "02 Peach Polish"
+                                        },
+                                        {
+                                            "id":  "03",
+                                            "name":  "03 Dazzle Maple"
+                                        },
+                                        {
+                                            "id":  "04",
+                                            "name":  "04 Rosewood Radiance"
+                                        },
+                                        {
+                                            "id":  "05",
+                                            "name":  "05 Glazing Berry"
+                                        },
+                                        {
+                                            "id":  "06",
+                                            "name":  "06 Ruby Sparks"
+                                        },
+                                        {
+                                            "id":  "07",
+                                            "name":  "07 Rouge Flare"
+                                        },
+                                        {
+                                            "id":  "08",
+                                            "name":  "08 Plush Pome"
+                                        },
+                                        {
+                                            "id":  "09",
+                                            "name":  "09 Fudgy Toffee"
+                                        },
+                                        {
+                                            "id":  "10",
+                                            "name":  "10 Ombre Sheen"
+                                        },
+                                        {
+                                            "id":  "11",
+                                            "name":  "11 Petal Blush"
+                                        },
+                                        {
+                                            "id":  "12",
+                                            "name":  "12 Shine Sorbet"
+                                        },
+                                        {
+                                            "id":  "13",
+                                            "name":  "13 Pumpkin Drip"
+                                        },
+                                        {
+                                            "id":  "14",
+                                            "name":  "14 Latte Lacquer"
+                                        },
+                                        {
+                                            "id":  "15",
+                                            "name":  "15 Blossom Veil"
+                                        }
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  "unavailable",
+                         "verification_status":  "official_shade_names_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/product/make-up/wardah-glasting-liquid-lip",
+                                             "https://www.wardahbeauty.com/id/news/rekomendasi-shade-wardah-glasting-liquid-lip",
+                                             "https://www.wardahbeauty.com/en/news/shade-wardah-glasting-liquid-lip"
+                                         ],
+                         "image_url":  "https://d2jlkn4m127vak.cloudfront.net/medias/products/variant-1710312641.png",
+                         "image_source":  "wardah_official_image"
+                     },
+                     {
+                         "id":  "wardah_colorfit_quad_eye_palette",
+                         "brand_id":  "wardah",
+                         "name":  "Colorfit Quad Eye Palette",
+                         "category":  "eyeshadow",
+                         "product_type":  "quad_palette",
+                         "finish":  "matte_and_shimmer",
+                         "shades":  [
+                                        {
+                                            "id":  "brunette_dawn",
+                                            "name":  "Brunette Dawn",
+                                            "color_family":  "brown_and_earthy"
+                                        },
+                                        {
+                                            "id":  "rose_aurora",
+                                            "name":  "Rose Aurora",
+                                            "color_family":  "soft_pink"
+                                        },
+                                        {
+                                            "id":  "sunlit_blaze",
+                                            "name":  "Sunlit Blaze",
+                                            "color_family":  "orange_and_warm"
+                                        }
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  "unavailable",
+                         "verification_status":  "official_palette_variants_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/news/wardah-colorfit-quad-eye-palette-sempurnakan-tampilan-makeup-sehari-hari",
+                                             "https://www.wardahbeauty.com/id/product/make-up/colorfit-quad-eye-palette-brunette-dawn",
+                                             "https://www.wardahbeauty.com/id/product/make-up/colorfit-quad-eye-palette-sunlit-blaze"
+                                         ],
+                         "image_url":  "https://down-id.img.susercontent.com/file/id-11134207-7rasc-m0wqil8wutvj2e",
+                         "image_source":  "retailer_listing_image"
+                     },
+                     {
+                         "id":  "wardah_colorfit_cream_blush",
+                         "brand_id":  "wardah",
+                         "name":  "Colorfit Cream Blush",
+                         "category":  "blush",
+                         "product_type":  "cream_blush",
+                         "finish":  "cream_to_powder",
+                         "shades":  [
+                                        {
+                                            "id":  "01",
+                                            "name":  "01 Sand Coral",
+                                            "color_family":  "coral"
+                                        },
+                                        {
+                                            "id":  "02",
+                                            "name":  "02 Merry Mauve",
+                                            "color_family":  "mauve"
+                                        },
+                                        {
+                                            "id":  "03",
+                                            "name":  "03 Summer Peach",
+                                            "color_family":  "peach"
+                                        },
+                                        {
+                                            "id":  "04",
+                                            "name":  "04 Ethereal Rose",
+                                            "color_family":  "rose"
+                                        },
+                                        {
+                                            "id":  "05",
+                                            "name":  "05 Peaceful Plum",
+                                            "color_family":  "plum"
+                                        },
+                                        {
+                                            "id":  "06",
+                                            "name":  "06 Soulful Brick",
+                                            "color_family":  "brick"
+                                        }
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  "unavailable",
+                         "verification_status":  "official_product_and_shades_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/en/news/rekomendasi-makeup-korean-look",
+                                             "https://www.wardahbeauty.com/en/news/cara-memilih-warna-blush-on"
+                                         ],
+                         "image_url":  "https://down-id.img.susercontent.com/file/fc9652e3b03d64a2863db550b7503b0b",
+                         "image_source":  "retailer_listing_image"
+                     },
+                     {
+                         "id":  "skintific_perfect_stay_velvet_matte_cushion",
+                         "brand_id":  "skintific",
+                         "name":  "Perfect Stay Velvet Matte Cushion",
+                         "category":  "foundation",
+                         "product_type":  "cushion",
+                         "finish":  "velvet_matte",
+                         "shades":  [
+                                        {
+                                            "id":  "00",
+                                            "name":  "00 Porcelain"
+                                        },
+                                        {
+                                            "id":  "01",
+                                            "name":  "01 Vanilla"
+                                        },
+                                        {
+                                            "id":  "02",
+                                            "name":  "02 Ivory"
+                                        },
+                                        {
+                                            "id":  "03",
+                                            "name":  "03 Petal"
+                                        },
+                                        {
+                                            "id":  "03A",
+                                            "name":  "03A Almond"
+                                        },
+                                        {
+                                            "id":  "04",
+                                            "name":  "04 Beige"
+                                        },
+                                        {
+                                            "id":  "05",
+                                            "name":  "05 Sand"
+                                        },
+                                        {
+                                            "id":  "06",
+                                            "name":  "06 Honey"
+                                        }
+                                    ],
+                         "shade_matching_policy":  "Do not infer a final foundation shade from personal color alone. Confirm using skin depth, undertone, and direct swatch.",
+                         "hex_color":  null,
+                         "color_source":  "unavailable",
+                         "verification_status":  "official_product_and_shades_verified",
+                         "source_urls":  [
+                                             "https://id.skintific.com/en/products/perfect-stay-velvet-matte-cushion-long-lasting"
+                                         ],
+                         "image_url":  "https://id.skintific.com/cdn/shop/files/id-11134207-81ztd-mv6z6lq1mc5j4e.jpg?v=1794195260\u0026width=768",
+                         "image_source":  "skintific_official_image"
+                     },
+                     {
+                         "id":  "skintific_peptide_brightening_lip_serum",
+                         "brand_id":  "skintific",
+                         "name":  "Peptide Brightening Lip Serum",
+                         "category":  "lip_care",
+                         "product_type":  "lip_serum",
+                         "finish":  "natural",
+                         "shades":  [
+                                        {
+                                            "id":  "clear",
+                                            "name":  "Clear"
+                                        }
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  "unavailable",
+                         "verification_status":  "official_product_and_color_verified",
+                         "source_urls":  [
+                                             "https://id.skintific.com/en/products/peptide-nourishing-brightening-lip-serum"
+                                         ],
+                         "image_url":  "https://down-id.img.susercontent.com/file/sg-11134201-7renx-m1teqlcx3vcm71",
+                         "image_source":  "retailer_listing_image"
+                     },
+                     {
+                         "id":  "wardah_lightening_liquid_concealer",
+                         "brand_id":  "wardah",
+                         "name":  "Lightening Liquid Concealer",
+                         "category":  "concealer",
+                         "product_type":  "liquid_concealer",
+                         "finish":  null,
+                         "shades":  [
+
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  null,
+                         "verification_status":  "official_product_page_and_image_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/product/make-up/wardah-lightening-liquid-concealer"
+                                         ],
+                         "image_url":  "https://d2jlkn4m127vak.cloudfront.net/medias/products/thumbnail-1698121820.png",
+                         "image_source":  "wardah_official_product_page"
+                     },
+                     {
+                         "id":  "wardah_colorfit_mattifying_powder",
+                         "brand_id":  "wardah",
+                         "name":  "Colorfit Mattifying Powder",
+                         "category":  "powder",
+                         "product_type":  "face_powder",
+                         "finish":  null,
+                         "shades":  [
+
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  null,
+                         "verification_status":  "official_product_page_and_image_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/product/make-up/wardah-colorfit-mattifying-powder"
+                                         ],
+                         "image_url":  "https://d2jlkn4m127vak.cloudfront.net/medias/products/thumbnail-1648121546.png",
+                         "image_source":  "wardah_official_product_page"
+                     },
+                     {
+                         "id":  "wardah_eyeliner_pencil",
+                         "brand_id":  "wardah",
+                         "name":  "Eyeliner Pencil",
+                         "category":  "eyeliner",
+                         "product_type":  "eyeliner_pencil",
+                         "finish":  null,
+                         "shades":  [
+
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  null,
+                         "verification_status":  "official_product_page_and_image_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/product/make-up/eyeliner-pencil"
+                                         ],
+                         "image_url":  "https://d2jlkn4m127vak.cloudfront.net/medias/products/thumbnail-1573542392.png",
+                         "image_source":  "wardah_official_product_page"
+                     },
+                     {
+                         "id":  "wardah_eyexpert_volume_expert_mascara",
+                         "brand_id":  "wardah",
+                         "name":  "EyeXpert the Volume Expert Mascara",
+                         "category":  "mascara",
+                         "product_type":  "mascara",
+                         "finish":  null,
+                         "shades":  [
+
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  null,
+                         "verification_status":  "official_product_page_and_image_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/product/make-up/eyexpert-the-volume-expert-mascara"
+                                         ],
+                         "image_url":  "https://d2jlkn4m127vak.cloudfront.net/medias/products/thumbnail-1692682681.png",
+                         "image_source":  "wardah_official_product_page"
+                     },
+                     {
+                         "id":  "wardah_eyebrow_kit",
+                         "brand_id":  "wardah",
+                         "name":  "Eyebrow Kit",
+                         "category":  "eyebrows",
+                         "product_type":  "eyebrow_kit",
+                         "finish":  null,
+                         "shades":  [
+
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  null,
+                         "verification_status":  "official_product_page_and_image_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/product/make-up/eyebrow-kit"
+                                         ],
+                         "image_url":  "https://d2jlkn4m127vak.cloudfront.net/medias/products/thumbnail-1575358742.png",
+                         "image_source":  "wardah_official_product_page"
+                     },
+                     {
+                         "id":  "wardah_exclusive_glowing_highlighter",
+                         "brand_id":  "wardah",
+                         "name":  "Exclusive Glowing Highlighter",
+                         "category":  "highlighter",
+                         "product_type":  "powder_highlighter",
+                         "finish":  null,
+                         "shades":  [
+
+                                    ],
+                         "hex_color":  null,
+                         "color_source":  null,
+                         "verification_status":  "official_product_page_and_image_verified",
+                         "source_urls":  [
+                                             "https://www.wardahbeauty.com/id/product/make-up/exclusive-glowing-highlighter"
+                                         ],
+                         "image_url":  "https://d2jlkn4m127vak.cloudfront.net/medias/products/thumbnail-1648548112.png",
+                         "image_source":  "wardah_official_product_page"
+                     }
+                 ]
+}

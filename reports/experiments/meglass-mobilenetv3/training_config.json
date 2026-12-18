@@ -1,0 +1,31 @@
+{
+    "experiment":  "meglass-mobilenetv3-baseline",
+    "seed":  42,
+    "architecture":  "mobilenet_v3_small",
+    "pretrained":  true,
+    "num_classes":  2,
+    "class_names":  [
+                        "no_glasses",
+                        "glasses"
+                    ],
+    "input_size":  120,
+    "batch_size":  32,
+    "max_epochs":  15,
+    "early_stopping_patience":  4,
+    "learning_rate":  0.0001,
+    "weight_decay":  0.0001,
+    "optimizer":  "AdamW",
+    "loss":  "WeightedCrossEntropyLoss",
+    "class_weights":  [
+                          0.7241,
+                          1.6155
+                      ],
+    "mixed_precision":  "FP16",
+    "grad_scaler":  true,
+    "scheduler":  "ReduceLROnPlateau",
+    "scheduler_monitor":  "val_loss",
+    "num_workers":  0,
+    "train_split":  "train",
+    "validation_split":  "validation",
+    "test_split":  "test"
+}

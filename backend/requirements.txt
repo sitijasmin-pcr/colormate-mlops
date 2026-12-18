@@ -12,3 +12,5 @@ opencv-python-headless==4.11.0.86
 torch==2.11.0+cpu
 torchvision==0.26.0+cpu
 onnxruntime==1.32.0
+google-genai==3.9.0
+python-dotenv==1.2.4

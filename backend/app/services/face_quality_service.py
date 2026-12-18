@@ -99,16 +99,47 @@ def check_face_quality(image_bytes: bytes) -> dict:
     if image_area <= 0:
         raise ValueError("Invalid image dimensions.")
 
-    detector = _get_face_detector()
-    detector.setInputSize((image_width, image_height))
+    # Resize only the detector input to keep YuNet inference stable
+    # across high-resolution webcam and uploaded images.
+    detector_max_dimension = 800
+    detector_scale = min(
+        1.0,
+        detector_max_dimension / max(image_width, image_height),
+    )
 
-    _, detections = detector.detect(image)
+    if detector_scale < 1.0:
+        detector_width = max(1, int(round(image_width * detector_scale)))
+        detector_height = max(1, int(round(image_height * detector_scale)))
+        detector_image = cv2.resize(
+            image,
+            (detector_width, detector_height),
+            interpolation=cv2.INTER_AREA,
+        )
+    else:
+        detector_image = image
+        detector_width = image_width
+        detector_height = image_height
+
+    detector = _get_face_detector()
+    detector.setInputSize((detector_width, detector_height))
+
+    _, detections = detector.detect(detector_image)
+
+    # Map detection coordinates back to the original image.
+    scale_x = image_width / detector_width
+    scale_y = image_height / detector_height
 
     valid_faces = []
 
     if detections is not None:
         for detection in detections:
             x, y, width, height = map(float, detection[:4])
+
+            x *= scale_x
+            y *= scale_y
+            width *= scale_x
+            height *= scale_y
+
             confidence = float(detection[-1])
 
             area_ratio = (width * height) / image_area

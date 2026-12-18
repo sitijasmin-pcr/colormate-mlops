@@ -1,4 +1,56 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #904857;
+  --color-primary-container: #e08b9b;
+  --color-primary-fixed: #ffd9de;
+  --color-primary-fixed-dim: #ffb2bf;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #622433;
+  --color-on-primary-fixed: #3c0616;
+  --color-on-primary-fixed-variant: #733140;
+
+  --color-secondary: #735c00;
+  --color-secondary-container: #fed65b;
+  --color-secondary-fixed: #ffe088;
+  --color-secondary-fixed-dim: #e9c349;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #745c00;
+  --color-on-secondary-fixed: #241a00;
+  --color-on-secondary-fixed-variant: #574500;
+
+  --color-tertiary: #725760;
+  --color-tertiary-container: #bb9ba5;
+  --color-tertiary-fixed: #fdd9e4;
+  --color-tertiary-fixed-dim: #e0bec8;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #4a333b;
+  --color-on-tertiary-fixed: #2a151d;
+  --color-on-tertiary-fixed-variant: #594049;
+
+  --color-background: #fff8f8;
+  --color-on-background: #25181c;
+  --color-surface: #fff8f8;
+  --color-surface-bright: #fff8f8;
+  --color-surface-dim: #ecd4d9;
+  --color-surface-variant: #f5dce2;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #fff0f2;
+  --color-surface-container: #ffe8ed;
+  --color-surface-container-high: #fbe2e7;
+  --color-surface-container-highest: #f5dce2;
+  --color-on-surface: #25181c;
+  --color-on-surface-variant: #534345;
+  --color-outline: #857275;
+  --color-outline-variant: #d8c1c4;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #93000a;
+
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", Arial, sans-serif;
+}
 
 :root {
   --background: #fffbf8;
@@ -26,7 +78,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -333,4 +385,57 @@ a {
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
   }
+}
+
+/* Naufal UI utilities */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 32px rgba(224, 139, 155, 0.1);
+}
+
+.glass-floating {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 4px 12px rgba(45, 31, 35, 0.04),
+    0 20px 48px rgba(224, 139, 155, 0.16);
+}
+
+.ambient-bg {
+  background-color: #fff8f8;
+  background-image: radial-gradient(
+      circle at 12% 8%,
+      rgba(255, 217, 222, 0.55) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 22%,
+      rgba(254, 214, 91, 0.18) 0%,
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 50% 75%,
+      rgba(224, 139, 155, 0.14) 0%,
+      transparent 45%
+    );
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.015);
+  }
+}
+
+.oval-guide {
+  animation: pulse-ring 3.5s ease-in-out infinite;
 }

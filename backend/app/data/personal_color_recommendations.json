@@ -1,0 +1,471 @@
+{
+    "schema_version":  "1.0.0",
+    "description":  "ColorMate seasonal makeup recommendation profiles and 12-class mapping.",
+    "mapping_policy":  {
+                           "seasonal_profiles":  "Wardah official seasonal recommendations where available.",
+                           "subtype_adaptation":  "ColorMate adaptation based on the 12 classifier labels; not a direct brand claim.",
+                           "foundation":  "Never select an exact foundation shade from personal color alone.",
+                           "unverified_product_shades":  "Do not display as verified product recommendations."
+                       },
+    "profiles":  {
+                     "warm_spring":  {
+                                         "display_name":  "Warm Spring",
+                                         "mapping_basis":  "official_brand_recommendation",
+                                         "look_name":  "Fresh Peach Glow",
+                                         "description":  "Tampilan segar dengan nuansa peach, coral, dan warm gold.",
+                                         "palette":  [
+                                                         "#F4A68A",
+                                                         "#F6C49B",
+                                                         "#E9A66F",
+                                                         "#D98268"
+                                                     ],
+                                         "makeup_look":  {
+                                                             "complexion":  "Soft matte dan natural glow",
+                                                             "blush":  "Peach dan warm coral",
+                                                             "eyes":  "Peach, champagne, dan warm gold",
+                                                             "lips":  "Peach coral dengan hasil glossy",
+                                                             "brows":  "Natural warm brown",
+                                                             "liner":  "Soft brown atau peach-brown",
+                                                             "mascara":  "Black brown",
+                                                             "highlight":  "Champagne gold",
+                                                             "setting":  "Natural atau soft glow"
+                                                         },
+                                         "product_recommendations":  [
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_quad_eye_palette",
+                                                                             "shade_names":  [
+                                                                                                 "Sunlit Blaze"
+                                                                                             ],
+                                                                             "category":  "eyeshadow",
+                                                                             "source_basis":  "official_warm_spring"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_cream_blush",
+                                                                             "shade_names":  [
+                                                                                                 "03 Summer Peach"
+                                                                                             ],
+                                                                             "category":  "blush",
+                                                                             "source_basis":  "official_warm_spring"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_glasting_liquid_lip",
+                                                                             "shade_names":  [
+                                                                                                 "01 Caramel Coat",
+                                                                                                 "04 Rosewood Radiance",
+                                                                                                 "07 Rouge Flare",
+                                                                                                 "10 Ombre Sheen"
+                                                                                             ],
+                                                                             "category":  "lipstick",
+                                                                             "source_basis":  "official_warm_spring"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_lightening_liquid_concealer",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "concealer",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_mattifying_powder",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "powder",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyeliner_pencil",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "eyeliner",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyexpert_volume_expert_mascara",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "mascara",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyebrow_kit",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "eyebrows",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_exclusive_glowing_highlighter",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "highlighter",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         }
+                                                                     ],
+                                         "sources":  [
+                                                         "https://www.wardahbeauty.com/en/news/ini-rekomendasi-shade-make-up-untuk-warm-spring-personal-color"
+                                                     ]
+                                     },
+                     "warm_autumn":  {
+                                         "display_name":  "Warm Autumn",
+                                         "mapping_basis":  "official_brand_recommendation",
+                                         "look_name":  "Earthy Bronze Elegance",
+                                         "description":  "Tampilan hangat dan earthy dengan cokelat, terracotta, dan bronze.",
+                                         "palette":  [
+                                                         "#A65E3B",
+                                                         "#B9784E",
+                                                         "#806044",
+                                                         "#C18A45"
+                                                     ],
+                                         "makeup_look":  {
+                                                             "complexion":  "Soft matte dengan hasil akhir seimbang",
+                                                             "blush":  "Brick, terracotta, dan warm brown",
+                                                             "eyes":  "Chocolate brown, bronze, dan olive",
+                                                             "lips":  "Warm brown, maple, dan brick red",
+                                                             "brows":  "Deep warm brown",
+                                                             "liner":  "Soft brown",
+                                                             "mascara":  "Brown black",
+                                                             "highlight":  "Warm champagne",
+                                                             "setting":  "Soft matte"
+                                                         },
+                                         "product_recommendations":  [
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_quad_eye_palette",
+                                                                             "shade_names":  [
+                                                                                                 "Brunette Dawn"
+                                                                                             ],
+                                                                             "category":  "eyeshadow",
+                                                                             "source_basis":  "official_warm_autumn"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_cream_blush",
+                                                                             "shade_names":  [
+                                                                                                 "06 Soulful Brick"
+                                                                                             ],
+                                                                             "category":  "blush",
+                                                                             "source_basis":  "official_warm_autumn"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_glasting_liquid_lip",
+                                                                             "shade_names":  [
+                                                                                                 "03 Dazzle Maple",
+                                                                                                 "06 Ruby Sparks",
+                                                                                                 "09 Fudgy Toffee",
+                                                                                                 "13 Pumpkin Drip",
+                                                                                                 "14 Latte Lacquer"
+                                                                                             ],
+                                                                             "category":  "lipstick",
+                                                                             "source_basis":  "official_warm_autumn"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_lightening_liquid_concealer",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "concealer",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_mattifying_powder",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "powder",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyeliner_pencil",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "eyeliner",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyexpert_volume_expert_mascara",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "mascara",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyebrow_kit",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "eyebrows",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_exclusive_glowing_highlighter",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "highlighter",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         }
+                                                                     ],
+                                         "sources":  [
+                                                         "https://www.wardahbeauty.com/id/news/rekomendasi-shade-make-up-untuk-warm-autumn-personal-color"
+                                                     ]
+                                     },
+                     "cool_summer":  {
+                                         "display_name":  "Cool Summer",
+                                         "mapping_basis":  "official_brand_recommendation",
+                                         "look_name":  "Soft Mauve Romance",
+                                         "description":  "Tampilan lembut dan sejuk dengan dusty rose, mauve, dan soft pink.",
+                                         "palette":  [
+                                                         "#C58FA6",
+                                                         "#A981A1",
+                                                         "#D6AFC0",
+                                                         "#8D7898"
+                                                     ],
+                                         "makeup_look":  {
+                                                             "complexion":  "Natural satin dan soft glow",
+                                                             "blush":  "Dusty pink dan soft rose",
+                                                             "eyes":  "Mauve, taupe, dan lavender",
+                                                             "lips":  "Soft pink dan mauve rose",
+                                                             "brows":  "Soft ash brown",
+                                                             "liner":  "Grey brown",
+                                                             "mascara":  "Soft black",
+                                                             "highlight":  "Pearl pink",
+                                                             "setting":  "Natural satin"
+                                                         },
+                                         "product_recommendations":  [
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_quad_eye_palette",
+                                                                             "shade_names":  [
+                                                                                                 "Rose Aurora"
+                                                                                             ],
+                                                                             "category":  "eyeshadow",
+                                                                             "source_basis":  "official_cool_undertone_palette"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_glasting_liquid_lip",
+                                                                             "shade_names":  [
+                                                                                                 "02 Peach Polish",
+                                                                                                 "11 Petal Blush",
+                                                                                                 "12 Shine Sorbet",
+                                                                                                 "15 Blossom Veil"
+                                                                                             ],
+                                                                             "category":  "lipstick",
+                                                                             "source_basis":  "official_cool_summer"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_lightening_liquid_concealer",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "concealer",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_mattifying_powder",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "powder",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyeliner_pencil",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "eyeliner",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyexpert_volume_expert_mascara",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "mascara",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyebrow_kit",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "eyebrows",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_exclusive_glowing_highlighter",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "highlighter",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         }
+                                                                     ],
+                                         "sources":  [
+                                                         "https://www.wardahbeauty.com/id/news/rekomendasi-shade-wardah-glasting-liquid-lip",
+                                                         "https://www.wardahbeauty.com/id/news/rekomendasi-makeup-untuk-cool-undertone"
+                                                     ]
+                                     },
+                     "cool_winter":  {
+                                         "display_name":  "Cool Winter",
+                                         "mapping_basis":  "official_brand_recommendation",
+                                         "look_name":  "Icy Berry Glam",
+                                         "description":  "Tampilan tegas dengan berry, cool pink, plum, dan kontras yang elegan.",
+                                         "palette":  [
+                                                         "#873B65",
+                                                         "#B34F7D",
+                                                         "#6C557F",
+                                                         "#D7B5D0"
+                                                     ],
+                                         "makeup_look":  {
+                                                             "complexion":  "Smooth satin dengan hasil bercahaya",
+                                                             "blush":  "Cool rose dan berry pink",
+                                                             "eyes":  "Silver, charcoal, plum, dan cool taupe",
+                                                             "lips":  "Berry dan cool pink",
+                                                             "brows":  "Cool dark brown",
+                                                             "liner":  "Charcoal atau black",
+                                                             "mascara":  "Black",
+                                                             "highlight":  "Icy pearl",
+                                                             "setting":  "Natural glow"
+                                                         },
+                                         "product_recommendations":  [
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_quad_eye_palette",
+                                                                             "shade_names":  [
+                                                                                                 "Rose Aurora"
+                                                                                             ],
+                                                                             "category":  "eyeshadow",
+                                                                             "source_basis":  "official_cool_undertone_palette"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_glasting_liquid_lip",
+                                                                             "shade_names":  [
+                                                                                                 "05 Glazing Berry",
+                                                                                                 "08 Plush Pome"
+                                                                                             ],
+                                                                             "category":  "lipstick",
+                                                                             "source_basis":  "official_cool_winter"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_lightening_liquid_concealer",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "concealer",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_colorfit_mattifying_powder",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "powder",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyeliner_pencil",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "eyeliner",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyexpert_volume_expert_mascara",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "mascara",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_eyebrow_kit",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "eyebrows",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         },
+                                                                         {
+                                                                             "product_id":  "wardah_exclusive_glowing_highlighter",
+                                                                             "shade_names":  [
+
+                                                                                             ],
+                                                                             "category":  "highlighter",
+                                                                             "source_basis":  "official_product_page_verified_category_not_season_specific"
+                                                                         }
+                                                                     ],
+                                         "sources":  [
+                                                         "https://www.wardahbeauty.com/id/news/rekomendasi-shade-wardah-glasting-liquid-lip",
+                                                         "https://www.wardahbeauty.com/id/news/rekomendasi-makeup-untuk-cool-undertone"
+                                                     ]
+                                     }
+                 },
+    "class_mapping":  {
+                          "autumn_deep":  {
+                                              "profile_id":  "warm_autumn",
+                                              "look_name":  "Deep Autumn Bronze",
+                                              "modifier":  "Gunakan warna earthy yang lebih gelap dan kaya, seperti deep brown, espresso, dan brick."
+                                          },
+                          "autumn_soft":  {
+                                              "profile_id":  "warm_autumn",
+                                              "look_name":  "Soft Autumn Nude",
+                                              "modifier":  "Pilih warna muted, lembut, dan tidak terlalu kontras seperti muted terracotta dan soft brown."
+                                          },
+                          "autumn_warm":  {
+                                              "profile_id":  "warm_autumn",
+                                              "look_name":  "Warm Autumn Glow",
+                                              "modifier":  "Tonjolkan warna keemasan, copper, caramel, dan warm terracotta."
+                                          },
+                          "spring_bright":  {
+                                                "profile_id":  "warm_spring",
+                                                "look_name":  "Bright Spring Pop",
+                                                "modifier":  "Gunakan peach dan coral yang lebih cerah dengan aksen warna segar."
+                                            },
+                          "spring_light":  {
+                                               "profile_id":  "warm_spring",
+                                               "look_name":  "Light Spring Fresh",
+                                               "modifier":  "Gunakan warna peach muda, soft coral, champagne, dan hasil akhir ringan."
+                                           },
+                          "spring_warm":  {
+                                              "profile_id":  "warm_spring",
+                                              "look_name":  "Warm Spring Peach",
+                                              "modifier":  "Tonjolkan peach, golden beige, coral, dan warm gold."
+                                          },
+                          "summer_cool":  {
+                                              "profile_id":  "cool_summer",
+                                              "look_name":  "Cool Summer Mauve",
+                                              "modifier":  "Gunakan mauve dan rose bernuansa dingin dengan intensitas sedang."
+                                          },
+                          "summer_light":  {
+                                               "profile_id":  "cool_summer",
+                                               "look_name":  "Light Summer Pastel",
+                                               "modifier":  "Pilih baby pink, lavender muda, pearl, dan warna pastel yang ringan."
+                                           },
+                          "summer_soft":  {
+                                              "profile_id":  "cool_summer",
+                                              "look_name":  "Soft Summer Rose",
+                                              "modifier":  "Gunakan dusty rose, muted mauve, dan warna lembut dengan kontras rendah."
+                                          },
+                          "winter_bright":  {
+                                                "profile_id":  "cool_winter",
+                                                "look_name":  "Bright Winter Contrast",
+                                                "modifier":  "Tonjolkan berry cerah, cool pink, dan kontras yang lebih kuat."
+                                            },
+                          "winter_cool":  {
+                                              "profile_id":  "cool_winter",
+                                              "look_name":  "Cool Winter Icy",
+                                              "modifier":  "Gunakan silver, cool rose, plum, dan warna dingin yang bersih."
+                                          },
+                          "winter_deep":  {
+                                              "profile_id":  "cool_winter",
+                                              "look_name":  "Deep Winter Berry",
+                                              "modifier":  "Pilih deep berry, plum, wine, dan warna gelap dengan kontras tinggi."
+                                          }
+                      }
+}

@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import VirtualMakeupTryOn from "./components/VirtualMakeupTryOn";
+import ColorMateChat from "./components/ColorMateChat";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 
@@ -1757,6 +1758,20 @@ export default function ScanPage() {
         )}
       </section>
 
+      {/* GEMINI AI STYLIST */}
+      <ColorMateChat
+        season={
+          result
+            ? formatColorName(result.analysis.predicted_class)
+            : undefined
+        }
+        confidence={
+          result
+            ? Number((result.analysis.confidence_score * 100).toFixed(1))
+            : undefined
+        }
+        palette={result?.makeup_recommendations.palette ?? []}
+      />
       {/* FOOTER */}
       <footer className="relative z-10 border-t-[3px] border-[#39283D] bg-[#D9C9DF] px-5 py-8 text-center">
         <Link href="/" className="text-xl font-black">

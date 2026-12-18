@@ -1,233 +1,526 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 const categories = [
-  { number: "01", title: "Complexion", detail: "Foundation · Concealer · Powder", icon: "◒" },
-  { number: "02", title: "Lips", detail: "Lipstick · Lip care", icon: "◉" },
-  { number: "03", title: "Cheeks", detail: "Blush · Highlighter", icon: "✳" },
-  { number: "04", title: "Eyes", detail: "Eyeshadow · Eyeliner · Mascara", icon: "◉" },
+  { number: "01", title: "Complexion", detail: "Foundation ? Concealer ? Powder", icon: "?" },
+  { number: "02", title: "Lips", detail: "Lipstick ? Lip care", icon: "?" },
+  { number: "03", title: "Cheeks", detail: "Blush ? Highlighter", icon: "?" },
+  { number: "04", title: "Eyes", detail: "Eyeshadow ? Eyeliner ? Mascara", icon: "?" },
 ];
+
 
 const seasons = [
-  { name: "Spring", mood: "Warm · Light · Fresh", colors: ["#E7AD79", "#E9A18F", "#D6B86E", "#F2D8B9"], note: "Bright and lively" },
-  { name: "Summer", mood: "Cool · Soft · Muted", colors: ["#B9A8CA", "#A9BBC7", "#D9AEBB", "#D9D5CC"], note: "Soft and graceful" },
-  { name: "Autumn", mood: "Warm · Deep · Earthy", colors: ["#A96D4F", "#C8955D", "#777D58", "#8C5145"], note: "Rich and grounded" },
-  { name: "Winter", mood: "Cool · Deep · Clear", colors: ["#454C78", "#A64F68", "#C6C8D9", "#465D68"], note: "Bold and striking" },
-];
-
-const steps = [
-  { number: "01", title: "Capture your look", text: "Gunakan kamera atau unggah foto wajah dengan pencahayaan yang baik." },
-  { number: "02", title: "Discover your colors", text: "AI membantu menganalisis karakteristik warna personalmu." },
-  { number: "03", title: "Explore your matches", text: "Temukan inspirasi warna dan rekomendasi produk makeup." },
+  {
+    name: "Spring",
+    badge: "Warm & Bright",
+    icon: "local_florist",
+    iconColor: "text-secondary",
+    description:
+      "Rona hangat, segar, dan bercahaya dengan sentuhan peach, coral, serta emas lembut.",
+    swatches: [
+      { name: "Warm Peach", hex: "#F7A072" },
+      { name: "Apricot", hex: "#F4C095" },
+      { name: "Coral", hex: "#E88D67" },
+      { name: "Soft Gold", hex: "#F2D388" },
+    ],
+  },
+  {
+    name: "Summer",
+    badge: "Cool & Soft",
+    icon: "water_drop",
+    iconColor: "text-primary",
+    description:
+      "Nuansa sejuk, lembut, dan elegan dengan dominasi pastel rose, mauve, serta lavender.",
+    swatches: [
+      { name: "Rose Petal", hex: "#E08B9B" },
+      { name: "Soft Mauve", hex: "#C9A9B8" },
+      { name: "Powder Blue", hex: "#B4C5E4" },
+      { name: "Dusty Rose", hex: "#D8C1C4" },
+    ],
+  },
+  {
+    name: "Autumn",
+    badge: "Warm & Muted",
+    icon: "eco",
+    iconColor: "text-secondary",
+    description:
+      "Kedalaman warna bumi yang hangat seperti terracotta, cinnamon, olive, dan bronze.",
+    swatches: [
+      { name: "Terracotta", hex: "#B85D43" },
+      { name: "Cinnamon", hex: "#C48A69" },
+      { name: "Warm Olive", hex: "#8A8968" },
+      { name: "Warm Caramel", hex: "#D4A373" },
+    ],
+  },
+  {
+    name: "Winter",
+    badge: "Cool & Deep",
+    icon: "ac_unit",
+    iconColor: "text-primary",
+    description:
+      "Kontras tinggi yang tegas dan mewah dengan sentuhan berry, crimson, plum, dan icy silver.",
+    swatches: [
+      { name: "Deep Berry", hex: "#904857" },
+      { name: "Burgundy", hex: "#622433" },
+      { name: "Plum", hex: "#4A333B" },
+      { name: "Icy Silver", hex: "#E5E7EB" },
+    ],
+  },
 ];
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fffbf8] text-[#302331]">
-      <header className="sticky top-0 z-50 border-b border-[#39283d]/10 bg-[#fffbf8]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between px-5 md:px-10">
-          <Link href="/" className="group flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#39283d] font-serif text-xl text-white">C</span>
+    <div className="relative overflow-x-hidden flex-1 flex flex-col">
+      {/* Soft Ambient Background Glows */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-surface-container opacity-70 blur-3xl" />
+        <div className="absolute top-1/3 -right-40 w-[32rem] h-[32rem] rounded-full bg-primary-fixed opacity-40 blur-3xl" />
+        <div className="absolute -bottom-32 left-1/4 w-[28rem] h-[28rem] rounded-full bg-surface-container-low opacity-80 blur-3xl" />
+      </div>
+
+      {/* TopNavBar */}
+      <header className="sticky top-0 z-50 w-full bg-surface/85 backdrop-blur-md shadow-sm">
+        <div className="w-full max-w-7xl mx-auto px-6 md:px-8 py-4 flex justify-between items-center">
+          <Link
+            href="/"
+            className="font-serif text-2xl font-bold text-on-surface tracking-tight flex items-center gap-2"
+          >
             <span>
-              <span className="block text-[19px] font-semibold tracking-[-0.06em]">color<span className="text-[#80617f]">mate.</span></span>
-              <span className="mt-0.5 block text-[8px] font-semibold tracking-[0.25em] text-[#887d89]">PERSONAL BEAUTY STUDIO</span>
+              colormate.{" "}
+              <span className="font-sans text-[11px] tracking-widest text-primary font-semibold align-middle">
+                BEAUTY STUDIO
+              </span>
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-9 text-[11px] font-medium text-[#756a76] lg:flex">
-            <a href="#discover" className="transition hover:text-[#80617f]">Discover</a>
-            <a href="#categories" className="transition hover:text-[#80617f]">Makeup categories</a>
-            <a href="#seasons" className="transition hover:text-[#80617f]">Color seasons</a>
-            <a href="#how-it-works" className="transition hover:text-[#80617f]">How it works</a>
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden md:flex items-center gap-8"
+          >
+            <a
+              href="#about"
+              className="text-on-surface-variant text-sm font-semibold tracking-wide hover:text-primary transition-colors"
+            >
+              About
+            </a>
+
+<a
+  href="#categories"
+  className="text-on-surface-variant text-sm font-semibold tracking-wide hover:text-primary transition-colors"
+>
+  Makeup Categories
+</a>
+            <a
+              href="#color-seasons"
+              className="text-on-surface-variant text-sm font-semibold tracking-wide hover:text-primary transition-colors"
+            >
+              Color Seasons
+            </a>
+            <a
+              href="#how-it-works"
+              className="text-on-surface-variant text-sm font-semibold tracking-wide hover:text-primary transition-colors"
+            >
+              How It Works
+            </a>
           </nav>
 
-          <Link href="/scan" className="cm-button min-h-[42px] px-5 text-[9px]">
-            TRY COLORMATE <span aria-hidden="true">↗</span>
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/scan"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary text-on-primary text-sm font-semibold tracking-wide shadow-sm hover:bg-on-primary-fixed-variant active:scale-[0.98] transition-all"
+            >
+              Mulai Analisis
+            </Link>
+          </div>
         </div>
       </header>
 
-      <section id="discover" className="relative px-5 pb-20 pt-12 md:px-10 md:pb-28 md:pt-20">
-        <div className="pointer-events-none absolute -right-32 top-10 h-[480px] w-[480px] rounded-full bg-[#e9dce9]/55 blur-[100px]" />
-        <div className="cm-container relative grid items-center gap-14 lg:grid-cols-[1.02fr_0.98fr]">
-          <div className="relative z-10">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#80617f]/20 bg-white/70 px-4 py-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#80617f]" />
-              <span className="cm-eyebrow text-[#80617f]">Your beauty, understood</span>
-            </div>
-
-            <h1 className="cm-display max-w-[680px] text-[clamp(3.5rem,7.2vw,6.6rem)] leading-[0.98]">
-              Beauty begins
-              <span className="block italic text-[#80617f]">with knowing</span>
-              <span className="block">your colors.</span>
-            </h1>
-
-            <p className="mt-8 max-w-[490px] text-[14px] leading-8 text-[#817582]">
-              Temukan warna personal yang mencerminkan dirimu. Kenali karakter warna wajah, eksplorasi pilihan makeup, dan temukan shade yang terasa paling tepat untukmu.
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link href="/scan" className="cm-button min-h-[54px] px-8">
-                DISCOVER MY COLORS <span aria-hidden="true">↗</span>
-              </Link>
-              <a href="#how-it-works" className="inline-flex min-h-[50px] items-center gap-3 px-3 text-[10px] font-bold tracking-[0.12em] text-[#80617f]">
-                HOW IT WORKS <span className="text-lg">↓</span>
-              </a>
-            </div>
-
-            <div className="mt-14 grid max-w-[470px] grid-cols-3 border-t border-[#39283d]/15 pt-6">
-              <div>
-                <p className="cm-display text-3xl">AI</p>
-                <p className="mt-1 text-[9px] font-semibold tracking-[0.14em] text-[#887d89]">FACE ANALYSIS</p>
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section
+          id="about"
+          className="w-full max-w-7xl mx-auto px-6 md:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Left Column */}
+            <div className="lg:col-span-6 flex flex-col items-start space-y-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-low border border-primary-container/30">
+                <span className="w-2 h-2 rounded-full bg-secondary-container" />
+                <span className="text-[11px] font-semibold text-primary tracking-widest uppercase">
+                  AI PERSONALIZED SKIN &amp; SHADE ANALYSIS
+                </span>
               </div>
-              <div className="border-l border-[#39283d]/15 pl-6">
-                <p className="cm-display text-3xl">04</p>
-                <p className="mt-1 text-[9px] font-semibold tracking-[0.14em] text-[#887d89]">COLOR SEASONS</p>
-              </div>
-              <div className="border-l border-[#39283d]/15 pl-6">
-                <p className="cm-display text-3xl">You</p>
-                <p className="mt-1 text-[9px] font-semibold tracking-[0.14em] text-[#887d89]">MADE PERSONAL</p>
-              </div>
-            </div>
-          </div>
 
-          <div className="relative mx-auto w-full max-w-[550px]">
-            <div className="absolute -right-5 top-10 h-44 w-44 rounded-full bg-[#d9c9df]/80 blur-3xl" />
-            <div className="absolute -bottom-8 -left-10 h-48 w-48 rounded-full bg-[#f3e2e5] blur-3xl" />
-            <div className="relative grid grid-cols-[1fr_0.32fr] items-end gap-3">
-              <div className="relative overflow-hidden rounded-t-[48%] rounded-b-[26px] bg-[#eadde5] p-2.5 shadow-[0_30px_80px_rgba(57,40,61,0.12)]">
-                <div className="aspect-[4/5] rounded-t-[48%] rounded-b-[20px] bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1000&auto=format&fit=crop')" }} />
-                <div className="absolute bottom-6 left-6 rounded-full border border-white/70 bg-white/85 px-4 py-2 text-[9px] font-semibold tracking-[0.14em] text-[#39283d] backdrop-blur">
-                  YOUR BEAUTY STORY
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.25rem] font-semibold text-on-surface leading-[1.15] tracking-tight">
+                Temukan Warna Terbaik Kulitmu
+              </h1>
+
+              <p className="text-base sm:text-[1.0625rem] text-on-surface-variant max-w-xl leading-relaxed">
+                Ungkap musim warna personal, undertone alami kulit, dan
+                rekomendasi shade makeup virtual yang dikurasi khusus dengan
+                presisi AI untuk memancarkan pesona terbaikmu.
+              </p>
+
+              {/* Primary Action Buttons */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto pt-2">
+                <Link
+                  href="/scan"
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-4 min-h-[56px] rounded-full bg-primary text-on-primary text-sm font-semibold tracking-wide shadow-md hover:bg-on-primary-fixed-variant active:scale-[0.98] transition-all"
+                >
+                  <span className="material-symbols-outlined text-[20px]">
+                    face_retouching_natural
+                  </span>
+                  <span>Mulai Scan Wajah</span>
+                </Link>
+
+                <Link
+                  href="/scan"
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-4 min-h-[56px] rounded-full glass-card border border-primary-container/40 text-on-surface text-sm font-semibold tracking-wide hover:bg-surface-container-low active:scale-[0.98] transition-all"
+                >
+                  <span className="material-symbols-outlined text-[20px] text-primary">
+                    add_a_photo
+                  </span>
+                  <span>Upload Foto</span>
+                </Link>
+              </div>
+
+              {/* 3 Brief Stats / Highlights Row */}
+              <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-outline-variant/40 w-full max-w-lg">
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm sm:text-base font-semibold text-on-surface flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[18px] text-primary">
+                      auto_awesome
+                    </span>
+                    AI Face Analysis
+                  </span>
+                  <span className="text-xs text-on-surface-variant">
+                    Presisi Real-Time
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm sm:text-base font-semibold text-on-surface flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[18px] text-primary">
+                      palette
+                    </span>
+                    4 Color Seasons
+                  </span>
+                  <span className="text-xs text-on-surface-variant">
+                    Kurasi Undertone
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm sm:text-base font-semibold text-on-surface flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[18px] text-primary">
+                      brush
+                    </span>
+                    Virtual Try-On
+                  </span>
+                  <span className="text-xs text-on-surface-variant">
+                    Simulasi Shade
+                  </span>
                 </div>
               </div>
-              <div className="mb-7 space-y-3">
-                <div className="aspect-[3/4] overflow-hidden rounded-t-full rounded-b-2xl bg-[#d9c9df]">
-                  <div className="h-full w-full bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=500&auto=format&fit=crop')" }} />
+            </div>
+
+            {/* Right Column: Curved Arch Frame & Floating Glassmorphic Card */}
+            <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+              <div className="relative w-full max-w-md lg:max-w-lg">
+                <div className="absolute -inset-4 bg-gradient-to-tr from-primary-fixed/50 via-surface-container/60 to-secondary-fixed/30 rounded-t-full blur-2xl -z-10" />
+
+                <div className="relative rounded-t-full rounded-b-xl overflow-hidden glass-card p-3">
+                  <div className="rounded-t-full rounded-b-lg overflow-hidden aspect-[4/4.6] bg-surface-container-low">
+                    <img
+                      alt="ColorMate Atelier Beauty Model"
+                      className="w-full h-full object-cover object-center"
+                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1000&auto=format&fit=crop"
+                    />
+                  </div>
                 </div>
-                <div className="rounded-2xl bg-[#39283d] p-4 text-white">
-                  <span className="text-[8px] font-semibold tracking-[0.2em] text-[#d9c9df]">THE ART OF</span>
-                  <p className="cm-display mt-1 text-xl italic">being you.</p>
-                  <div className="mt-3 flex gap-1">
-                    {["#E7AD79", "#B9A8CA", "#A96D4F", "#454C78"].map((color) => <span key={color} className="h-3 w-3 rounded-full" style={{ background: color }} />)}
+
+                {/* Floating Glassmorphic Card */}
+                <div className="glass-floating rounded-xl p-4 sm:p-5 absolute -bottom-5 -left-2 sm:-left-8 max-w-[270px] flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-full bg-secondary-container/80 flex items-center justify-center shrink-0 text-on-secondary-container">
+                    <span
+                      className="material-symbols-outlined text-[22px]"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      verified
+                    </span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary uppercase tracking-wider">
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
+                      AI Match Ready
+                    </span>
+                    <span className="font-serif text-lg text-on-surface italic">
+                      Personalized For You
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="absolute -left-5 top-12 hidden rounded-2xl border border-white bg-white/90 px-4 py-3 shadow-xl shadow-[#39283d]/10 sm:block">
-              <p className="text-[8px] font-bold tracking-[0.18em] text-[#887d89]">A MORE PERSONAL</p>
-              <p className="mt-1 text-xs font-semibold">Beauty experience ✦</p>
+          </div>
+        </section>
+
+        {/* Petunjuk Sebelum Analisis (3 Langkah Mudah) */}
+        <section
+          id="how-it-works"
+          className="w-full max-w-7xl mx-auto px-6 md:px-8 py-16"
+        >
+          <div className="glass-card rounded-2xl p-8 md:p-12">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <span className="text-xs font-semibold text-primary tracking-widest uppercase">
+                Panduan Persiapan
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-on-surface mt-2">
+                Petunjuk Sebelum Analisis
+              </h2>
+              <p className="text-sm sm:text-base text-on-surface-variant mt-2">
+                3 Langkah Mudah untuk hasil diagnosis warna kulit yang akurat.
+              </p>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <section className="border-y border-[#39283d]/10 bg-white/65 px-5 py-6 md:px-10">
-        <div className="cm-container flex flex-wrap items-center justify-center gap-x-12 gap-y-4 text-center text-[9px] font-bold tracking-[0.18em] text-[#887d89] md:justify-between">
-          <span>PERSONAL COLOR ANALYSIS</span>
-          <span className="hidden text-[#d9c9df] md:inline">✳</span>
-          <span>MAKEUP DISCOVERY</span>
-          <span className="hidden text-[#d9c9df] md:inline">✳</span>
-          <span>VIRTUAL MAKEUP EXPERIENCE</span>
-          <span className="hidden text-[#d9c9df] md:inline">✳</span>
-          <span>YOUR OWN BEAUTY JOURNEY</span>
-        </div>
-      </section>
-
-      <section id="categories" className="cm-section">
-        <div className="cm-container">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-            <div>
-              <p className="cm-eyebrow text-[#80617f]">Explore your beauty essentials</p>
-              <h2 className="cm-display mt-4 text-4xl leading-tight md:text-5xl">A little detail.<br /><span className="italic text-[#80617f]">A whole new feeling.</span></h2>
-            </div>
-            <p className="max-w-[360px] text-sm leading-7 text-[#887d89]">Jelajahi kategori makeup dan temukan pilihan warna yang selaras dengan karakter personal colormu.</p>
-          </div>
-
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((item) => (
-              <Link href="/scan" key={item.number} className="cm-card group p-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-bold tracking-[0.16em] text-[#a394a2]">{item.number} / CATEGORY</span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3e8ef] font-serif text-xl text-[#80617f] transition group-hover:bg-[#39283d] group-hover:text-white">{item.icon}</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+              <div className="bg-surface-container-low/70 rounded-xl p-6 border border-outline-variant/30 flex flex-col items-start gap-4 hover:bg-surface-container-low transition-colors">
+                <div className="w-12 h-12 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm border border-primary-container/30">
+                  <span className="material-symbols-outlined text-[24px]">
+                    wb_sunny
+                  </span>
                 </div>
-                <h3 className="cm-display mt-12 text-3xl">{item.title}</h3>
-                <p className="mt-3 min-h-10 text-[11px] leading-5 text-[#887d89]">{item.detail}</p>
-                <div className="mt-6 flex items-center justify-between border-t border-[#39283d]/10 pt-4 text-[9px] font-bold tracking-[0.14em] text-[#80617f]">
-                  EXPLORE MATCHES <span className="text-base transition group-hover:translate-x-1">→</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="seasons" className="bg-[#f4eaed] px-5 py-20 md:px-10 md:py-24">
-        <div className="cm-container">
-          <div className="mx-auto max-w-[650px] text-center">
-            <p className="cm-eyebrow text-[#80617f]">The color season concept</p>
-            <h2 className="cm-display mt-4 text-4xl md:text-5xl">Four seasons.<br /><span className="italic text-[#80617f]">Endless ways to glow.</span></h2>
-            <p className="mt-5 text-sm leading-7 text-[#887d89]">Setiap season memiliki karakter warna yang berbeda. Kenali palet yang paling mendekati karakteristik warna personalmu melalui analisis ColorMate.</p>
-          </div>
-
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {seasons.map((season, index) => (
-              <div key={season.name} className="rounded-[22px] border border-white/80 bg-white/75 p-5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-bold tracking-[0.18em] text-[#a394a2]">0{index + 1}</span>
-                  <span className="text-[9px] font-semibold tracking-[0.12em] text-[#80617f]">{season.note}</span>
-                </div>
-                <h3 className="cm-display mt-7 text-3xl">{season.name}</h3>
-                <p className="mt-2 text-[9px] font-semibold tracking-[0.12em] text-[#887d89]">{season.mood}</p>
-                <div className="mt-7 flex gap-2">
-                  {season.colors.map((color) => <span key={color} className="h-12 flex-1 rounded-full" style={{ backgroundColor: color }} />)}
+                <div>
+                  <span className="text-[11px] font-semibold text-primary tracking-wider">
+                    LANGKAH 01
+                  </span>
+                  <h3 className="text-lg font-semibold text-on-surface mt-1">
+                    Pencahayaan Cukup
+                  </h3>
+                  <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
+                    Pastikan wajah mendapat cahaya alami atau lampu terang
+                    merata tanpa bayangan keras.
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
-          <p className="mt-7 text-center text-[10px] text-[#887d89]">Palet di atas merupakan ilustrasi konsep empat musim, bukan hasil analisis individual.</p>
-        </div>
-      </section>
 
-      <section id="how-it-works" className="cm-section">
-        <div className="cm-container">
-          <div className="text-center">
-            <p className="cm-eyebrow text-[#80617f]">Your journey starts here</p>
-            <h2 className="cm-display mt-4 text-4xl md:text-5xl">Discover yourself,<br /><span className="italic text-[#80617f]">one step at a time.</span></h2>
-          </div>
-          <div className="mt-14 grid gap-8 md:grid-cols-3">
-            {steps.map((step) => (
-              <div key={step.number} className="border-t border-[#39283d]/20 pt-6">
-                <span className="cm-display text-5xl text-[#b7a1b8]">{step.number}</span>
-                <h3 className="mt-6 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-3 max-w-sm text-sm leading-7 text-[#887d89]">{step.text}</p>
+              <div className="bg-surface-container-low/70 rounded-xl p-6 border border-outline-variant/30 flex flex-col items-start gap-4 hover:bg-surface-container-low transition-colors">
+                <div className="w-12 h-12 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm border border-primary-container/30">
+                  <span className="material-symbols-outlined text-[24px]">
+                    center_focus_strong
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-semibold text-primary tracking-wider">
+                    LANGKAH 02
+                  </span>
+                  <h3 className="text-lg font-semibold text-on-surface mt-1">
+                    Wajah Terlihat Jelas
+                  </h3>
+                  <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
+                    Tanpa filter kamera agar AI membaca rona kulit asli secara
+                    optimal.
+                  </p>
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section className="px-5 pb-20 md:px-10 md:pb-28">
-        <div className="cm-container relative overflow-hidden rounded-[30px] bg-[#39283d] px-7 py-14 text-center text-white md:px-16 md:py-20">
-          <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
-          <div className="pointer-events-none absolute -bottom-36 -right-16 h-80 w-80 rounded-full border border-white/10" />
-          <div className="relative">
-            <p className="cm-eyebrow text-[#d9c9df]">Your colors are waiting</p>
-            <h2 className="cm-display mt-5 text-4xl leading-tight md:text-6xl">Ready to meet your<br /><span className="italic text-[#d9c9df]">most authentic glow?</span></h2>
-            <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-white/65">Mulai perjalanan personal beauty-mu bersama ColorMate.</p>
-            <Link href="/scan" className="mt-9 inline-flex min-h-[54px] items-center gap-3 rounded-full bg-[#f3e2e5] px-8 text-[10px] font-bold tracking-[0.15em] text-[#39283d] transition hover:-translate-y-1 hover:bg-white">
-              START MY ANALYSIS <span>↗</span>
+              <div className="bg-surface-container-low/70 rounded-xl p-6 border border-outline-variant/30 flex flex-col items-start gap-4 hover:bg-surface-container-low transition-colors">
+                <div className="w-12 h-12 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm border border-primary-container/30">
+                  <span className="material-symbols-outlined text-[24px]">
+                    face
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-semibold text-primary tracking-wider">
+                    LANGKAH 03
+                  </span>
+                  <h3 className="text-lg font-semibold text-on-surface mt-1">
+                    Lepaskan Kacamata &amp; Makeup Tebal
+                  </h3>
+                  <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
+                    Agar analisis undertone wajah dan area mata jauh lebih
+                    akurat.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-outline-variant/40 flex flex-col sm:flex-row items-center justify-center gap-2.5 text-center">
+              <span className="material-symbols-outlined text-[18px] text-primary">
+                lock
+              </span>
+              <p className="text-xs text-on-surface-variant">
+                Privasi Terjaga: Foto Anda diproses secara real-time oleh AI
+                dan tidak disimpan secara permanen di server kami.
+              </p>
+            </div>
+          </div>
+        </section>
+
+
+      {/* Makeup Categories */}
+      <section
+        id="categories"
+        className="w-full max-w-7xl mx-auto px-6 md:px-8 py-16"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span className="text-xs font-semibold text-primary tracking-widest uppercase">
+              Explore Your Beauty Essentials
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-medium text-on-surface mt-2">
+              A Little Detail, A Whole New Feeling
+            </h2>
+          </div>
+          <p className="text-sm text-on-surface-variant max-w-md leading-relaxed">
+            Jelajahi kategori makeup dan temukan pilihan warna yang selaras
+            dengan karakter personal colormu.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {categories.map((item) => (
+            <Link
+              href="/scan"
+              key={item.number}
+              className="glass-card rounded-xl p-6 flex flex-col justify-between min-h-[210px] hover:-translate-y-1 transition-transform duration-300"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-primary tracking-widest">
+                  {item.number} / CATEGORY
+                </span>
+                <span className="w-10 h-10 rounded-full bg-primary-fixed/50 flex items-center justify-center text-primary text-xl">
+                  {item.icon}
+                </span>
+              </div>
+              <div>
+                <h3 className="font-serif text-2xl font-semibold text-on-surface">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-on-surface-variant mt-2">
+                  {item.detail}
+                </p>
+                <span className="text-xs font-semibold text-primary mt-5 inline-flex items-center gap-2">
+                  EXPLORE MATCHES <span>?</span>
+                </span>
+              </div>
             </Link>
-          </div>
+          ))}
         </div>
       </section>
 
-      <footer className="border-t border-[#39283d]/10 px-5 py-8 md:px-10">
-        <div className="cm-container flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
-          <Link href="/" className="text-xl font-semibold tracking-[-0.06em]">color<span className="text-[#80617f]">mate.</span></Link>
-          <p className="text-[9px] font-semibold tracking-[0.16em] text-[#887d89]">DISCOVER YOUR COLORS. CELEBRATE YOUR BEAUTY.</p>
-          <p className="text-[10px] text-[#887d89]">© 2026 COLORMATE BEAUTY STUDIO</p>
+      {/* The Four Color Seasons */}
+        <section
+          id="color-seasons"
+          className="w-full max-w-7xl mx-auto px-6 md:px-8 py-16 pb-24"
+        >
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="text-xs font-semibold text-primary tracking-widest uppercase">
+                Palet Harmoni
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-on-surface mt-2">
+                The Four Color Seasons
+              </h2>
+            </div>
+            <p className="text-sm text-on-surface-variant max-w-md leading-relaxed">
+              Setiap musim memiliki spektrum warna unik yang selaras dengan
+              undertone hangat, sejuk, cerah, maupun lembut kulit Anda.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {seasons.map((season) => (
+              <div
+                key={season.name}
+                className="glass-card rounded-xl p-6 flex flex-col justify-between gap-6 hover:-translate-y-1 transition-transform duration-300"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[11px] font-semibold text-primary bg-primary-fixed/50 px-3 py-1 rounded-full">
+                      {season.badge}
+                    </span>
+                    <span
+                      className={`material-symbols-outlined text-[20px] ${season.iconColor}`}
+                    >
+                      {season.icon}
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-2xl font-semibold text-on-surface">
+                    {season.name}
+                  </h3>
+                  <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
+                    {season.description}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-outline-variant/30">
+                  <span className="text-xs font-medium text-on-surface-variant block mb-3">
+                    Palet Utama
+                  </span>
+                  <div className="flex items-center gap-2.5">
+                    {season.swatches.map((swatch) => (
+                      <span
+                        key={swatch.name}
+                        className="w-9 h-9 rounded-full ring-2 ring-surface-container-lowest shadow-sm"
+                        style={{ backgroundColor: swatch.hex }}
+                        title={swatch.name}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-surface-container-low w-full border-t border-outline-variant/30">
+        <div className="w-full max-w-7xl mx-auto px-8 py-12 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex flex-col items-center md:items-start gap-1">
+            <span className="font-serif text-xl font-bold text-on-surface">
+              colormate. BEAUTY STUDIO
+            </span>
+            <span className="text-sm text-on-surface-variant">
+              AI Personal Color &amp; Virtual Makeup Studio
+            </span>
+          </div>
+
+          <nav
+            aria-label="Footer Navigation"
+            className="flex items-center gap-6"
+          >
+            <a
+              href="#about"
+              className="text-on-surface-variant text-xs font-medium hover:text-primary transition-colors"
+            >
+              About
+            </a>
+
+<a
+  href="#categories"
+  className="text-on-surface-variant text-sm font-semibold tracking-wide hover:text-primary transition-colors"
+>
+  Makeup Categories
+</a>
+            <a
+              href="#color-seasons"
+              className="text-on-surface-variant text-xs font-medium hover:text-primary transition-colors"
+            >
+              Color Seasons
+            </a>
+            <a
+              href="#how-it-works"
+              className="text-on-surface-variant text-xs font-medium hover:text-primary transition-colors"
+            >
+              How It Works
+            </a>
+          </nav>
+
+          <p className="text-xs text-on-surface-variant text-center md:text-right">
+            © 2026 ColorMate Atelier. All rights reserved.
+          </p>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
